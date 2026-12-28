@@ -10,7 +10,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
   Product,
@@ -102,7 +101,7 @@ export function wireColorFor(key: LinkKey): string {
 
 @Component({
   selector: 'app-cart-example',
-  imports: [RouterLink, DecimalPipe, TripulacionComponent, RetratoDeNaveComponent],
+  imports: [RouterLink, TripulacionComponent, RetratoDeNaveComponent],
   templateUrl: './cart-example.component.html',
   styleUrl: './cart-example.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -180,6 +179,8 @@ export class CartExampleComponent {
   readonly count = computed(() => itemCount(this.catalog, this.qty()));
   readonly freeShipping = computed(() => qualifiesFreeShipping(this.subtotal(), FREE_SHIPPING));
   readonly progress = computed(() => shippingProgress(this.subtotal(), FREE_SHIPPING));
+  /** Not DecimalPipe: a pipe of @angular/common ends up in the first download of the site. */
+  protected readonly progressText = computed(() => `${Math.round(this.progress() * 100)}%`);
   /** Past the goal the bar stays full: a value over its maximum is not a valid one. */
   readonly shippingBarValue = computed(() => Math.min(this.subtotal(), FREE_SHIPPING));
   readonly missingForFree = computed(() => Math.max(0, FREE_SHIPPING - this.subtotal()));
