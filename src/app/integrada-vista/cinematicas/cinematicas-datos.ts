@@ -1,9 +1,5 @@
-import {
-  CAPITULO_EPILOGO_COLINA,
-  CAPITULO_EPILOGO_FLOTA,
-  CAPITULO_REVELACION,
-  type Cinematica,
-} from './cinematica-guion';
+import { CAPITULO_EPILOGO_COLINA, CAPITULO_EPILOGO_FLOTA, CAPITULO_REVELACION } from './capitulos';
+import type { Cinematica } from './cinematica-guion';
 
 /**
  * Los guiones de los capítulos 1 a 11 y el final. El capítulo 0 se fue con la Introducción: su

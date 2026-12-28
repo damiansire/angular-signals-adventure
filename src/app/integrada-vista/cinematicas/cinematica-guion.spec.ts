@@ -1,9 +1,7 @@
+import { CAPITULO_FINAL, CAPITULO_REVELACION, EPILOGO } from './capitulos';
 import {
   BEATS_COMUNES,
-  CAPITULO_FINAL,
-  CAPITULO_REVELACION,
   COLA_MS,
-  EPILOGO,
   duracionDe,
   lineasPara,
   problemasDe,

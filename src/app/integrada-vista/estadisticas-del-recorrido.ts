@@ -15,7 +15,7 @@ import {
 } from '../libs/estadisticas';
 import type { LugarDelViaje, Partida } from '../libs/partida';
 import { seCuenta } from '../libs/visitas';
-import { CAPITULO_FINAL, CAPITULO_REVELACION } from './cinematicas/cinematica-guion';
+import { CAPITULO_FINAL, CAPITULO_REVELACION } from './cinematicas/capitulos';
 import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
 import { CAPITULO_DE_CONCEPTO } from './viaje';
 

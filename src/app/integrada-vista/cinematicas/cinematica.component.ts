@@ -27,10 +27,8 @@ import { VOCES_GRABADAS } from '../voces-grabadas';
 import { el } from '../../libs/svg';
 import { dibujarNave, gradientesDeNaves } from '../../components-draw/tripulacion/nave-del-prologo';
 import { variablesDeResorteSiSoporta } from '../../libs/resorte';
+import { CAPITULO_FINAL, CAPITULO_REVELACION, EPILOGO } from './capitulos';
 import {
-  CAPITULO_FINAL,
-  CAPITULO_REVELACION,
-  EPILOGO,
   PASO_APERTURA_MS,
   duracionDe,
   relojDe,
