@@ -121,6 +121,16 @@ describe('CartExampleComponent', () => {
     expect(barra.getAttribute('aria-valuenow')).toBe(barra.getAttribute('aria-valuemax'));
   });
 
+  it('says how much of the free shipping is covered, without decimals', () => {
+    const fixture = create();
+    const c = fixture.componentInstance;
+    // 5600 of 12000: 46.66…
+    c.qty.set({ filtros: 2 });
+    fixture.detectChanges();
+    const estado = (fixture.nativeElement as HTMLElement).querySelector('.goal__status')!;
+    expect(estado.textContent?.trim()).toBe('47%');
+  });
+
   it('linkTo enciende el fragmento activo y unlink lo apaga', () => {
     const c = create().componentInstance;
     expect(c.linked()).toBeNull();

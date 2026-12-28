@@ -141,11 +141,7 @@
             <span class="goal__fill" [style.width.%]="progress() * 100"></span>
           </div>
           <p class="goal__status">
-            {{
-              freeShipping()
-                ? textos.envioGratisLogrado
-                : (progress() * 100 | number: '1.0-0') + '%'
-            }}
+            {{ freeShipping() ? textos.envioGratisLogrado : progressText() }}
           </p>
         </section>
 
