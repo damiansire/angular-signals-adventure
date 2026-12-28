@@ -141,12 +141,8 @@ import { AvisoAuricularesComponent } from './aviso-auriculares/aviso-auriculares
 import { LLEGA_DE_LA_ELECCION } from './planeta/llegada';
 import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from './piedra-de-la-colina';
 import { iconoDeEfectos } from './interruptor-de-efectos';
-import {
-  CAPITULO_FINAL,
-  CAPITULO_REVELACION,
-  EPILOGO,
-  type Cinematica,
-} from './cinematicas/cinematica-guion';
+import { CAPITULO_FINAL, CAPITULO_REVELACION, EPILOGO } from './cinematicas/capitulos';
+import type { Cinematica } from './cinematicas/cinematica-guion';
 import {
   CAPITULO_DE_CONCEPTO,
   cierraUnArco,

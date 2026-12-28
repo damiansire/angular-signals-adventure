@@ -4,7 +4,7 @@ import {
   CAPITULO_EPILOGO_FLOTA,
   CAPITULO_FINAL,
   CAPITULO_REVELACION,
-} from './cinematica-guion';
+} from './capitulos';
 
 /**
  * The shots of each cinematic on an upright screen (`camara.ts`), in canvas units. A shot goes to

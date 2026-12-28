@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
 import { CinematicaComponent } from './cinematica.component';
-import { CAPITULO_FINAL, CAPITULO_REVELACION, EPILOGO } from './cinematica-guion';
+import { CAPITULO_FINAL, CAPITULO_REVELACION, EPILOGO } from './capitulos';
 import { CINEMATICAS, cinematicaDe } from './cinematicas-datos';
 
 /**

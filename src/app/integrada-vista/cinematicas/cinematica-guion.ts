@@ -8,6 +8,7 @@
  */
 import { REGLAS_DE_LINEA, palabrasDe, problemasDeLinea } from '../../libs/guion';
 import { armarReloj, type LineaGuion } from '../prologo-guion';
+import { CAPITULO_FINAL, CAPITULO_REVELACION } from './capitulos';
 
 /**
  * `nino` is the kid of the fleet who waves from a porthole in the lore; only speaks in the epilogue.
@@ -40,25 +41,6 @@ export interface Cinematica {
 }
 
 export type LineaEnPantalla = LineaCine & { readonly t0: number; readonly t1: number };
-
-export const CAPITULO_FINAL = 12;
-
-/**
- * La revelación: va después del capítulo 11 y antes del final, aunque lleve un número más alto. Es
- * la penúltima etapa del recorrido (`docs/historia/recorrido.md`), y en el capítulo 11 no entraba.
- */
-export const CAPITULO_REVELACION = 13;
-
-/**
- * The epilogue, after the ending and in both of its branches (ADR 0041): the hill with all of them
- * together, then the fleet. With the exit half open the captain says "Todavía no." (`c12-casa`):
- * the hill is still this world, and "Sin apuro." is what that "not yet" becomes.
- */
-export const CAPITULO_EPILOGO_COLINA = 14;
-export const CAPITULO_EPILOGO_FLOTA = 15;
-
-/** What plays after the ending, in order. The last one is also the story's last frame. */
-export const EPILOGO = [CAPITULO_EPILOGO_COLINA, CAPITULO_EPILOGO_FLOTA] as const;
 
 /** Beats que dibuja el kit común de todas las escenas. */
 export const BEATS_COMUNES = ['titulo', 'naves', 'mascota', 'transmision'] as const;
