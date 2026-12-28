@@ -55,7 +55,11 @@ export class RelojesDelHijo {
   }
 }
 
-function hhmmss(date: Date): string {
+/**
+ * Not DatePipe: it ships in the same file of @angular/common as `NgTemplateOutlet`, which is in the
+ * first download, so a pipe used only by a lazy page still weighs on whoever opens the site.
+ */
+export function hhmmss(date: Date): string {
   const dosCifras = (n: number) => String(n).padStart(2, '0');
   return `${dosCifras(date.getHours())}:${dosCifras(date.getMinutes())}:${dosCifras(date.getSeconds())}`;
 }

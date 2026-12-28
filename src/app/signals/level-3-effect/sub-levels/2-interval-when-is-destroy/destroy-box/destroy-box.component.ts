@@ -1,12 +1,18 @@
-import { Component, output, effect, input, signal, ChangeDetectionStrategy } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { RelojesDelHijo } from '../../../relojes-del-hijo';
+import {
+  Component,
+  computed,
+  output,
+  effect,
+  input,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { hhmmss, RelojesDelHijo } from '../../../relojes-del-hijo';
 
 @Component({
   selector: 'app-destroy-box',
   templateUrl: './destroy-box.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe],
 })
 export class DestroyBoxComponent {
   protected readonly textos = {
@@ -20,6 +26,7 @@ export class DestroyBoxComponent {
   readonly relojes = input.required<RelojesDelHijo>();
   readonly autoRefreshEvent = output<boolean>();
   readonly currentTime = signal(new Date());
+  protected readonly hora = computed(() => hhmmss(this.currentTime()));
   readonly autoRefresh = signal(false);
   private intervalSave: ReturnType<typeof setInterval> | undefined;
   constructor() {

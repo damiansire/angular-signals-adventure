@@ -1,10 +1,16 @@
-import { DatePipe } from '@angular/common';
-import { Component, output, effect, input, signal, ChangeDetectionStrategy } from '@angular/core';
-import { RelojesDelHijo } from '../../../relojes-del-hijo';
+import {
+  Component,
+  computed,
+  output,
+  effect,
+  input,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { hhmmss, RelojesDelHijo } from '../../../relojes-del-hijo';
 
 @Component({
   selector: 'app-component-destroy',
-  imports: [DatePipe],
   templateUrl: './component-destroy.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -20,6 +26,7 @@ export class ComponentDestroyComponent {
   readonly relojes = input.required<RelojesDelHijo>();
   readonly autoRefreshEvent = output<boolean>();
   readonly currentTime = signal(new Date());
+  protected readonly hora = computed(() => hhmmss(this.currentTime()));
   readonly autoRefresh = signal(false);
   constructor() {
     effect((onCleanup) => {
