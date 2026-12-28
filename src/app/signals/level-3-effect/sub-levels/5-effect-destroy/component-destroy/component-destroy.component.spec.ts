@@ -40,6 +40,13 @@ describe('ComponentDestroyComponent', () => {
     expect(relojes.latidos()).toBe(0);
   });
 
+  it('shows the time with two digits each', () => {
+    component.currentTime.set(new Date(2026, 0, 2, 3, 4, 5));
+    fixture.detectChanges();
+    const reloj = (fixture.nativeElement as HTMLElement).querySelector('.tabular-nums')!;
+    expect(reloj.textContent).toBe('03:04:05');
+  });
+
   it('toggleAutoRefresh emite el nuevo estado y lo invierte', () => {
     let emitted: boolean | undefined;
     component.autoRefreshEvent.subscribe((v) => (emitted = v));
