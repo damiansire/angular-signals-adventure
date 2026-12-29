@@ -98,6 +98,12 @@ cambian lo que enseña una página o cómo se juega. Rutas desde `src/app/signal
 - [ ] **C19. La caja de variable, un `<button>` de verdad.** `components-atom/variable-box` es un
       `div` con `role="button"` y cuatro manejadores para imitar el teclado. Sólo la usa la página 3/1.
       Cambio: `<button type="button">` con su CSS, y el spec por click. Esfuerzo: chico.
+- [ ] **C20. Las capturas creen que apagan el sonido.** `scripts/escenas.mjs` y
+      `docs/preview/capturar.mjs` guardan `signals-sonido = 'no'`, y apagado es `'0'`. Con `'0'`
+      `planeta-lluvia` cambia: aparece el cartel de la canción. En las escenas que entran por el menú no
+      cambia nada, porque elegir la aventura prende el sonido: ahí habría que tocar antes
+      `.aa__parlante`, y la radio dejaría de verse. Probado el 2026-12-29 con 28 escenas en escritorio.
+      Cambio: decidir qué estado se quiere capturar. Esfuerzo: chico.
 
 ## Revisado y descartado
 
