@@ -81,6 +81,18 @@ describe('SignalFormsComponent', () => {
     expect(flagsDe('correo')).toContain('valid');
   });
 
+  it('a field with an error says so to a screen reader, and which error it is', async () => {
+    expect(input('correo').getAttribute('aria-invalid')).toBe('false');
+    expect(input('correo').getAttribute('aria-describedby')).toBeNull();
+
+    await tipear('correo', 'ana');
+    await salir('correo');
+    expect(input('correo').getAttribute('aria-invalid')).toBe('true');
+    const aviso = host.querySelector(`#${input('correo').getAttribute('aria-describedby')}`);
+    expect(aviso?.getAttribute('role')).toBe('alert');
+    expect(aviso?.textContent?.trim()).toBe('Correo inválido');
+  });
+
   it('cada regla del schema da su propio error, de a uno por vez', async () => {
     await salir('nombre');
     expect(errores()).toEqual(['Falta el nombre']);

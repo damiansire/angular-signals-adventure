@@ -1,5 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { email, form, FormField, minLength, required } from '@angular/forms/signals';
+import {
+  email,
+  type FieldTree,
+  form,
+  FormField,
+  minLength,
+  required,
+} from '@angular/forms/signals';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
@@ -51,6 +58,11 @@ export class SignalFormsComponent {
     const { nombre, correo } = this.modelo();
     return $localize`{ nombre: "${nombre}", correo: "${correo}" }`;
   });
+
+  /** The error shows once they leave the field, not while they are still writing it. */
+  protected mal(campo: FieldTree<string>): boolean {
+    return campo().touched() && campo().invalid();
+  }
 
   sumar() {
     if (this.tripulante().invalid()) return;

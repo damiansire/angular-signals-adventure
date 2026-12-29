@@ -58,6 +58,27 @@ describe('SignalSubmitComponent', () => {
     expect(host.querySelector('.trs-retenida')).not.toBeNull();
   });
 
+  it('the two fields say to a screen reader what they lack, only once they are asked for', async () => {
+    const estado = (id: string) => {
+      const aviso = input(id).getAttribute('aria-describedby');
+      return [
+        input(id).getAttribute('aria-invalid'),
+        aviso && host.querySelector(`#${aviso}[role="alert"]`)?.textContent?.trim(),
+      ];
+    };
+    expect([estado('canal'), estado('mensaje')]).toEqual([
+      ['false', null],
+      ['false', null],
+    ]);
+
+    await component.transmitir();
+    await fixture.whenStable();
+    expect([estado('canal'), estado('mensaje')]).toEqual([
+      ['true', 'Falta el canal'],
+      ['true', 'Falta el mensaje'],
+    ]);
+  });
+
   it('Enter en el formulario transmite sin recargar la página', async () => {
     const envio = new Event('submit', { cancelable: true });
     host.querySelector('form')!.dispatchEvent(envio);

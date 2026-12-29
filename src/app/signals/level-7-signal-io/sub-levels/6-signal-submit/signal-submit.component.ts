@@ -7,7 +7,15 @@ import {
   resource,
   signal,
 } from '@angular/core';
-import { debounce, form, FormField, required, submit, validateAsync } from '@angular/forms/signals';
+import {
+  debounce,
+  type FieldTree,
+  form,
+  FormField,
+  required,
+  submit,
+  validateAsync,
+} from '@angular/forms/signals';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
@@ -123,6 +131,11 @@ export class SignalSubmitComponent {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.corte.abort());
+  }
+
+  /** The error shows once they leave the field or send, not while they are still writing it. */
+  protected mal(campo: FieldTree<string>): boolean {
+    return campo().touched() && campo().invalid();
   }
 
   elegirCanal(canal: string) {
