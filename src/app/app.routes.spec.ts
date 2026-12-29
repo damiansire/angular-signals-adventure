@@ -7,7 +7,12 @@ describe('routes', () => {
     expect(wildcard?.redirectTo).toBe('');
   });
 
-  it('la raíz sirve la vista integrada', () => {
-    expect(routes.find((route) => route.path === '')?.component).toBeTruthy();
+  it('every screen is lazy: opening one does not download the others', async () => {
+    const pantallas = routes.filter((route) => route.redirectTo === undefined);
+    expect(pantallas.map((route) => route.path)).toContain('');
+    for (const { path, component, loadComponent } of pantallas) {
+      expect(component, `/${path}`).toBeUndefined();
+      expect(await loadComponent?.(), `/${path}`).toBeTruthy();
+    }
   });
 });

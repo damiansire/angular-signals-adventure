@@ -157,16 +157,24 @@ export async function rutasConocidas() {
   ];
 }
 
-const AVISO = 'src/app/integrada-vista/aviso-auriculares/aviso-auriculares.component.ts';
-const PLANETA = 'src/app/integrada-vista/planeta/planeta.component.ts';
-/** The lazy file that draws the first screen of each page. The other addresses do not preload. */
-export const PRIMERA_PANTALLA = { index: AVISO, play: AVISO, music: PLANETA, planeta: PLANETA };
+const AVENTURA = [
+  'src/app/integrada-vista/integrada-vista.component.ts',
+  'src/app/integrada-vista/aviso-auriculares/aviso-auriculares.component.ts',
+];
+const PLANETA = ['src/app/integrada-vista/planeta/planeta.component.ts'];
+/** The lazy files that draw the first screen of each page. The other addresses do not preload. */
+export const PRIMERA_PANTALLA = {
+  index: AVENTURA,
+  play: AVENTURA,
+  music: PLANETA,
+  planeta: PLANETA,
+};
 
 /**
- * The files of the build that `fuente` needs and main does not bring: its own chunk and the ones it
- * imports, however deep. Throws if no chunk comes from `fuente`, instead of publishing without them.
+ * The files of the build that `fuentes` need and main does not bring: their own chunks and the ones
+ * they import, however deep. Throws if no chunk comes from one, instead of publishing without it.
  */
-export function archivosDe({ outputs }, fuente) {
+export function archivosDe({ outputs }, fuentes) {
   const chunkDe = (entrada) => {
     const chunk = Object.keys(outputs).find((f) => outputs[f].entryPoint === entrada);
     if (!chunk) throw new Error(`no chunk of the build comes from ${entrada}`);
@@ -181,7 +189,8 @@ export function archivosDe({ outputs }, fuente) {
     return vistos;
   };
   const alArrancar = conSusImports(chunkDe('src/main.ts'));
-  return [...conSusImports(chunkDe(fuente))].filter((f) => !alArrancar.has(f));
+  const pedidos = new Set(fuentes.flatMap((f) => [...conSusImports(chunkDe(f))]));
+  return [...pedidos].filter((f) => !alArrancar.has(f));
 }
 
 const PRECARGA = /<!-- first screen -->.*?<!-- \/first screen -->/s;

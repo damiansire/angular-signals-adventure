@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { IntegradaVistaComponent } from './integrada-vista/integrada-vista.component';
 
 export const routes: Routes = [
   {
@@ -38,10 +37,13 @@ export const routes: Routes = [
   // The shareable link to the adventure: it has its own preview card (play.html, made at deploy)
   // and opens the same start, where a tap is still needed to let the page sound.
   { path: 'play', redirectTo: '' },
-  // La vista integrada ES la raíz `/`: es la entrada.
+  // The whole adventure IS the root `/`: it is the way in. Lazy all the same, so that who opens the music
+  // or the cart does not download it: its HTML asks for it along with main (PRIMERA_PANTALLA in
+  // scripts/paginas-compartibles.mjs), so here it costs no extra trip.
   {
     path: '',
-    component: IntegradaVistaComponent,
+    loadComponent: () =>
+      import('./integrada-vista/integrada-vista.component').then((m) => m.IntegradaVistaComponent),
     // The router keeps the last title it set: without this one, coming back from the music or the
     // cart left theirs in the tab. The same as the `<title>` of index.html, which is the first paint.
     title: $localize`Angular Signals: introducción interactiva`,
