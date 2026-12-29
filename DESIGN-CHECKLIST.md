@@ -2494,6 +2494,13 @@ del cursor a la Tierra y eso no se hace cambiando clases.
 - [x] (2026-12-21) Un `@keyframes` nuevo no repite el nombre de otro del mismo archivo: `pl-salpica` ya
       era el de los salpicones de la lluvia, y el charco tomaba el suyo. Antes de sumar uno, buscar
       `@keyframes <nombre>` en el CSS.
+- [x] (2026-12-30) Una animación no nombra los `@keyframes` de otra hoja de estilos: Angular los renombra
+      y no corre nunca, sin avisar (la hoja de cada etapa y Angie en su esquina). Lo revisa
+      `scripts/keyframes.test.mjs`; valen para todos los de `styles.css`, y los de un componente sin
+      encapsulación, para lo que abre él.
+- [x] (2026-12-30) Al abrir una hoja se funde sólo el contenido y no las barras: con todo junto, la
+      pantalla vacía que deja la cinemática al cerrarse duraba más y se leía como un fogonazo. Mirado
+      cuadro por cuadro a 3396×1355, 1663×875 y 390×844, y llegando de la base.
 - [x] (2026-12-21) El texto para lectores de pantalla dentro de un ícono en grilla va con
       `position: absolute`: una regla compartida (`li > *`) le dio `position: relative`, ocupó una fila
       de la grilla y el ícono del «ahora» quedaba alto. Medido con `getBoundingClientRect`.

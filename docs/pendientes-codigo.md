@@ -122,11 +122,9 @@ Salieron de medir la app entera en Chromium, con CPU de hilo por cuadro y las do
       desregistre sola. Esfuerzo: medio.
 - [x] **C24. Las estrellas del inicio, por zonas.** Cerrado el 2026-12-30 (rama `perf/inicio-stars`): 16
       titileos en vez de 70, y el inicio trabaja un 17 % menos por cuadro a 3440 px.
-- [ ] **C25. Dos fundidos que nunca corren.** Angular renombra los `@keyframes` por archivo de estilos, así que
-      una animación que nombra los de otro archivo no hace nada. La hoja de cada etapa
-      (`manual-de-a-bordo.css:17`) tendría que entrar con un fundido de 0,3 s, y Angie
-      (`viaje-guia.css:33`) aparecer en la esquina cuando la página se asienta. Cambia lo que se ve: espera
-      a Damian (lo primero, en la rama `fix/fades-that-never-ran`). Esfuerzo: chico.
+- [x] **C25. Dos fundidos que nunca corrían.** Cerrado el 2026-12-30 (rama `fix/fades-that-never-ran`): se
+      funden el contenido de la hoja y Angie, y no la hoja entera, que alargaba la pantalla vacía que deja
+      la cinemática. Que no vuelva lo cuida `scripts/keyframes.test.mjs`.
 - [ ] **C26. El manual del prólogo sigue despierto por Angie y sus portadas.** Sus loops usan `rotate` y
       `translate` sueltos sobre SVG, que Chromium nunca pasa al compositor. Los de Angie ya están
       escritos con `transform` (rama `perf/angie-on-the-compositor`): medirlos con las naves ya en

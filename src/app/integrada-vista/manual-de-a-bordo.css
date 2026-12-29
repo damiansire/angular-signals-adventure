@@ -14,7 +14,6 @@
   /* Es un juego que se toca: tocar el código o un botón varias veces no pinta de azul la hoja. */
   user-select: none;
   -webkit-user-select: none;
-  animation: prologo-velo 0.3s ease-out;
   /* El prólogo frena la rueda y el dedo para que no se mueva la página de atrás: acá se dejan
      pasar, y el scroll no se encadena a la página. */
   overscroll-behavior: contain;
@@ -109,6 +108,11 @@
   }
   100% {
     opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prologo__manual app-concept-card {
+    animation: none;
   }
 }
 /* En tres columnas: "Anterior" a la izquierda solo si hay página antes, y "Siguiente" siempre a la
@@ -311,7 +315,6 @@
   width: 100%;
   padding: 0;
   background: #130d2b;
-  animation: none;
   overflow-x: hidden;
 }
 .manual-suelto .prologo__manual.prologo__manual--libro {

@@ -113,6 +113,22 @@
   width: min(76rem, calc(100% - 2 * clamp(1rem, 3vw, 2.5rem)));
   margin-inline: auto;
   padding-bottom: 0.25rem;
+  animation: pagina-llega 0.42s ease-out;
+}
+/* Only the content, as when a page is turned: with the bars too, the empty screen that the cinematic
+   leaves behind lasted longer. It waits a moment because the title is centered alone until the page is
+   mounted under it. */
+@keyframes pagina-llega {
+  0%,
+  35% {
+    opacity: 0;
+  }
+}
+/* Here it does not fade: it shows at once, when the title is already in its place. */
+@media (prefers-reduced-motion: reduce) {
+  .prologo__manual--viaje .prologo__manual-cuerpo {
+    animation: pagina-llega 0.15s step-end;
+  }
 }
 /* El título y la tripulación en una franja: con las naves arriba del título, en una franja propia,
    el desafío quedaba debajo del pliegue en casi todas las pantallas a 1440×900. */
