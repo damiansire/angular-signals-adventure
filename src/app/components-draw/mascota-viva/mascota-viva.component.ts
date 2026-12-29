@@ -1130,8 +1130,9 @@ export class MascotaVivaComponent {
   }
 }
 
-function set(el: ElementRef<SVGElement>, transform: string): void {
-  el.nativeElement.setAttribute('transform', transform);
+/** Only what moved: the same place written again is still worked out again by the browser. */
+function set({ nativeElement: el }: ElementRef<SVGElement>, transform: string): void {
+  if (el.getAttribute('transform') !== transform) el.setAttribute('transform', transform);
 }
 
 function n(valor: number): string {

@@ -128,6 +128,50 @@ describe('MascotaVivaComponent', () => {
     expect(getComputedStyle(raiz.querySelector('.mv__lamparita')!).display).toBe('none');
   });
 
+  /** Every place written on her drawing while `mientras` runs. */
+  async function escribe(raiz: HTMLElement, mientras: () => Promise<void>) {
+    const escrito: MutationRecord[] = [];
+    const mira = new MutationObserver((l) => escrito.push(...l));
+    mira.observe(raiz, { subtree: true, attributeFilter: ['transform'], attributeOldValue: true });
+    await mientras();
+    escrito.push(...mira.takeRecords());
+    mira.disconnect();
+    return escrito;
+  }
+  const cuadros = async (n: number): Promise<void> => {
+    for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
+  };
+
+  it('still, she is not written again while another one moves', async () => {
+    const quieta: HTMLElement = montar().nativeElement;
+    const otra = montar();
+    const escrito = await escribe(quieta, async () => {
+      const suyo = await escribe(otra.nativeElement, async () => {
+        otra.componentInstance.saltar();
+        await cuadros(6);
+      });
+      expect(suyo.length).toBeGreaterThan(0);
+    });
+    expect(escrito).toEqual([]);
+  });
+
+  it('moving, only the parts that change place are written', async () => {
+    const fixture = montar();
+    const raiz: HTMLElement = fixture.nativeElement;
+    const escrito = await escribe(raiz, async () => {
+      fixture.componentInstance.saltar();
+      await cuadros(6);
+    });
+    expect(escrito.length).toBeGreaterThan(0);
+    // Read from the last one back, each one leaves the place that the next one found.
+    const queda = new Map<Node, string | null>();
+    for (const { target, oldValue } of escrito.reverse()) {
+      const despues = queda.get(target) ?? (target as Element).getAttribute('transform');
+      expect(oldValue).not.toBe(despues);
+      queda.set(target, oldValue);
+    }
+  });
+
   it('saludar y saltar se pueden pedir apenas montada', () => {
     const mascota = montar().componentInstance;
     expect(() => {
