@@ -1,0 +1,127 @@
+<canvas #lienzo aria-hidden="true"></canvas>
+@if (juego(); as j) {
+  @if (!j.dorso()) {
+    <!-- By place: they are places, and the focus stays where it was. -->
+    <div class="lugares" role="group" [attr.aria-label]="esLaPared ? 'Las notas' : 'El huerto'">
+      @for (l of j.lugares(); track $index) {
+        <button
+          type="button"
+          class="lugar"
+          [style.left.px]="l.x"
+          [style.top.px]="l.y"
+          [style.width.px]="l.w"
+          [style.height.px]="l.h"
+          [style.transform]="l.sesgo ? 'skewY(' + l.sesgo + 'rad)' : null"
+          [attr.aria-label]="l.texto"
+          (click)="tocar($index, l)"
+          (keydown)="tecla($event, $index, l)"
+          (focus)="alFoco($event, $index)"
+          (blur)="foco.set(null)"
+        ></button>
+      }
+    </div>
+    @if (foco() !== null && j.hayLuna()) {
+      <p class="teclas" aria-hidden="true">
+        @if (!esLaPared) {
+          <kbd>↑</kbd> tirar
+        }
+        <kbd>Enter</kbd> {{ isla() ? 'ver el nudo' : 'dar vuelta' }}
+      </p>
+    }
+    @if (isla(); as q) {
+      <button
+        type="button"
+        class="tierra"
+        aria-label="La tierra. Con las flechas eliges dónde, y con Enter cavas o siembras"
+        (keydown)="teclaDeLaTierra($event)"
+        (click)="q.usarLaMira()"
+        (focus)="alaTierra($event)"
+        (blur)="dejarLaTierra()"
+      ></button>
+      @if (enLaTierra()) {
+        <p class="teclas" aria-hidden="true">
+          <kbd>← ↑ ↓ →</kbd> elegir dónde <kbd>Enter</kbd> cavar, y sembrar
+        </p>
+      }
+      <button
+        type="button"
+        class="gira izquierda"
+        [class.oscuro]="j.oscuro()"
+        aria-label="Girar la isla hacia la izquierda"
+        (click)="q.girar(1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 9.5c0 3.6-3.6 6-8 6-3 0-5.4-.9-7-2.6M4.4 17.6v-5h5" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="gira derecha"
+        [class.oscuro]="j.oscuro()"
+        aria-label="Girar la isla hacia la derecha"
+        (click)="q.girar(-1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5c0 3.6 3.6 6 8 6 3 0 5.4-.9 7-2.6M19.6 17.6v-5h-5" />
+        </svg>
+      </button>
+    }
+  } @else if (codigo(); as c) {
+    <pre
+      class="codigo"
+      [class.tarda]="!esPlano"
+      [style.top.px]="j.medidas().codigo"
+    ><code>{{ c.antes }}@for (k of [c.llave]; track k) {<b>{{ k }}</b>}{{ c.despues }}</code></pre>
+    <button
+      type="button"
+      class="soga"
+      [style.top.px]="j.medidas().codigo - 40"
+      [attr.aria-label]="
+        j.levantada() ? 'Atar ' + a(dicho()) : 'Desatar. Está atada ' + a(j.version().cosa)
+      "
+      (click)="dicho.set(j.apuntada()); j.levantar()"
+      (keydown)="teclaDeLaSoga($event)"
+    >
+      {{ j.levantada() ? '← → elegir · Enter atar' : 'Enter desatar' }}
+    </button>
+  }
+  <p class="linea" role="status">
+    @if (j.linea(); as t) {
+      <span>{{ t }}</span>
+    }
+  </p>
+  @if (j.hayLuna()) {
+    <div
+      class="luna"
+      [class.abajo]="!esPlano"
+      role="slider"
+      tabindex="0"
+      aria-label="La luna"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="j.porciento()"
+      [attr.aria-valuetext]="hora()"
+      [style.left.px]="j.medidas().arco.x"
+      [style.top.px]="j.medidas().arco.y"
+      [style.width.px]="j.medidas().arco.w"
+      [style.height.px]="j.medidas().arco.h"
+      (keydown)="teclaDeLaLuna($event)"
+    ></div>
+    <button type="button" class="vuelta" [class.oscuro]="j.oscuro()" (click)="j.darVuelta()">
+      @if (isla() && !j.dorso()) {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6" />
+          <path d="M15 15l5 5" />
+        </svg>
+        Ver el nudo
+      } @else {
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4 12a8 5 0 0 1 14-3.3M20 12a8 5 0 0 1-14 3.3M18.6 4.6v4.4h-4.4M5.4 19.4V15h4.4"
+          />
+        </svg>
+        {{ j.dorso() ? 'Volver' : 'Dar vuelta' }}
+      }
+    </button>
+  }
+}

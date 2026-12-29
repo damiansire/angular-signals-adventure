@@ -1,0 +1,275 @@
+:host {
+  position: fixed;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: #c9c5bc;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+/* The finger always goes to the drawing: these are for the keyboard and the screen reader. */
+.lugar,
+.luna,
+.soga,
+.tierra {
+  position: absolute;
+  pointer-events: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 12px;
+}
+.lugar:focus-visible,
+.luna:focus-visible,
+.vuelta:focus-visible {
+  outline: 3px solid #1f5fbf;
+  outline-offset: 1px;
+}
+.lugar:focus:not(:focus-visible),
+.luna:focus:not(:focus-visible) {
+  outline: none;
+}
+/* What it points to is drawn on the ground. */
+.tierra {
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.gira {
+  position: absolute;
+  bottom: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: calc(46px * var(--e, 1));
+  height: calc(46px * var(--e, 1));
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #6c6f72;
+  background: #fbfaf6;
+  color: #2b2e31;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gira.izquierda {
+  right: calc(50% + 88px * var(--e, 1));
+}
+.gira.derecha {
+  left: calc(50% + 88px * var(--e, 1));
+}
+.gira:active {
+  background: #e6e2d8;
+}
+.gira:focus-visible {
+  outline: 3px solid #1f5fbf;
+  outline-offset: 1px;
+}
+.gira.oscuro {
+  background: #333748;
+  color: #eceef6;
+  border-color: #7d83a0;
+}
+.gira svg {
+  width: 66%;
+  height: 66%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.luna {
+  border-radius: 60px 60px 16px 16px;
+}
+.luna.abajo {
+  border-radius: 16px 16px 60px 60px;
+}
+.soga {
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  font:
+    600 calc(13px * var(--e, 1)) system-ui,
+    sans-serif;
+  color: #2f3234;
+  background: #fbfaf6;
+  opacity: 0;
+  white-space: nowrap;
+}
+.soga:focus-visible {
+  opacity: 1;
+  outline: 3px solid #1f5fbf;
+}
+.teclas {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font:
+    500 calc(13px * var(--e, 1)) system-ui,
+    sans-serif;
+  color: #2f3234;
+  pointer-events: none;
+}
+.teclas kbd {
+  font: inherit;
+  font-weight: 700;
+  background: #fbfaf6;
+  border: 1px solid #8b877e;
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-left: 10px;
+}
+.codigo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #2b2e31;
+  color: #d6d9db;
+  font:
+    500 calc(13px * var(--e, 1))/1.5 ui-monospace,
+    Consolas,
+    Menlo,
+    monospace;
+  pointer-events: none;
+  animation: llega 0.28s 0.3s both ease-out;
+}
+/* The camera takes longer to go round the island. */
+.codigo.tarda {
+  animation-delay: 0.7s;
+}
+@keyframes llega {
+  from {
+    opacity: 0;
+  }
+}
+.codigo b {
+  display: inline-block;
+  font-weight: 700;
+  color: #f4a068;
+  border-bottom: 2px solid #cf6a2e;
+  animation: entra 0.34s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@keyframes entra {
+  from {
+    transform: translateY(-9px) scale(1.25);
+    opacity: 0;
+  }
+}
+.linea {
+  position: absolute;
+  top: calc(36px * var(--e, 1));
+  left: 16px;
+  right: 16px;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+}
+.linea span {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: #fbfaf6;
+  color: #2b2e31;
+  font:
+    600 calc(17px * var(--e, 1))/1.35 system-ui,
+    sans-serif;
+  box-shadow: 0 2px 10px rgb(40 36 30 / 0.2);
+  animation: aparece 0.4s ease-out;
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.vuelta {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(46px * var(--e, 1));
+  padding: 0 calc(18px * var(--e, 1));
+  border-radius: 40px;
+  border: 1.5px solid #6c6f72;
+  background: #fbfaf6;
+  color: #2b2e31;
+  font:
+    600 calc(15px * var(--e, 1)) system-ui,
+    sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+.vuelta:active {
+  background: #e6e2d8;
+}
+.vuelta.oscuro {
+  background: #333748;
+  color: #eceef6;
+  border-color: #7d83a0;
+}
+.vuelta svg {
+  width: 1.4em;
+  height: 1.4em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .codigo,
+  .codigo b,
+  .linea span {
+    animation: none;
+  }
+}
+/* A phone lying down: the code goes to the side, where it does not cover the tag. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .codigo {
+    left: 10px;
+    top: 10px !important;
+    transform: none;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+  .soga {
+    left: 10px;
+    top: 86px !important;
+    transform: none;
+  }
+  .vuelta {
+    bottom: 6px;
+    min-height: 44px;
+  }
+  .gira {
+    bottom: 6px;
+    width: 44px;
+    height: 44px;
+  }
+  .gira.izquierda {
+    left: 10px;
+    right: auto;
+  }
+  .gira.derecha {
+    right: 10px;
+    left: auto;
+  }
+}
