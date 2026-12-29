@@ -30,8 +30,17 @@ Small, reviewable steps. Domain logic (parsers, helpers, anything under
 `TestBed` or a browser; the screen is tested separately. If you touch domain
 logic, leave a test that covers it.
 
-Before opening a pull request, run the same gates CI runs. The first time, install the browser
+On your computer, run what your change touches. The first time, install the browser
 the unit tests run in with `npx playwright install chromium --only-shell`.
+
+```bash
+npx ng test --watch=false --include <spec or folder>
+npx eslint --max-warnings 0 --no-warn-ignored <files>
+npx prettier --check --ignore-unknown <files of src/ and scripts/>
+```
+
+CI runs everything on every pull request, also on a draft: open it as a draft, and mark it as ready when
+the checks are green. To run the same gates yourself:
 
 ```bash
 npm run lint && npm run format:check && npm run gate:prosa && npm run test:scripts && npm test && npm run build
