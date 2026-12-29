@@ -94,12 +94,17 @@
           </g>
           @for (o of obras(); track o.id) {
             <g [attr.transform]="'rotate(' + o.angulo + ' 0 ' + radio + ')'">
-              @if (o.id === 'tesoreria') {
-                <g app-tesoreria [estados]="o.estados" [valor]="saldo()" [suena]="false" />
-              } @else if (o.id === 'mercado') {
-                <g app-mercado [estados]="o.estados" [precio]="pasaje()" [alcanza]="alcanza()" />
-              } @else {
-                <g app-baliza [estados]="o.estados" [lee]="saldo()" />
+              @switch (o.id) {
+                @case ('tesoreria') {
+                  <g app-tesoreria [estados]="o.estados" [valor]="saldo()" [suena]="false" />
+                }
+                @case ('mercado') {
+                  <g app-mercado [estados]="o.estados" [precio]="pasaje()" [alcanza]="alcanza()" />
+                }
+                @case ('baliza') {
+                  <g app-baliza [estados]="o.estados" [lee]="saldo()" />
+                }
+                @default never;
               }
             </g>
           }

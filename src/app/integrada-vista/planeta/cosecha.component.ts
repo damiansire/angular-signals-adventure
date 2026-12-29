@@ -10,7 +10,8 @@ import type { Cultivo } from './rutina';
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'g[appCosecha]',
   template: `
-    @switch (appCosecha()) {
+    @let cultivo = appCosecha();
+    @switch (cultivo) {
       @case ('zanahoria') {
         <svg:path
           d="M0 -48C-34 -80 -50 -96 -46 -128C-26 -118 -14 -100 -8 -82C-12 -108 -8 -134 6 -148C18 -128 16 -104 8 -82C18 -100 32 -114 52 -116C50 -90 28 -66 0 -48Z"
@@ -70,6 +71,7 @@ import type { Cultivo } from './rutina';
           fill="#4f9d5d"
         />
       }
+      @default never;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

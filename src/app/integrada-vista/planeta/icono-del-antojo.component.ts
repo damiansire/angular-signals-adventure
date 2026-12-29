@@ -7,7 +7,8 @@ import type { Antojo } from './rutina';
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'svg[appIconoDelAntojo]',
   template: `
-    @switch (cual()) {
+    @let antojo = cual();
+    @switch (antojo) {
       @case ('cafe') {
         <svg:path d="M4.5 9.5h11v5.2a4.3 4.3 0 0 1-4.3 4.3H8.8a4.3 4.3 0 0 1-4.3-4.3z" />
         <svg:path
@@ -111,6 +112,7 @@ import type { Antojo } from './rutina';
           stroke-linecap="round"
         />
       }
+      @default never;
     }
   `,
   host: { viewBox: '0 0 24 24', 'aria-hidden': 'true' },

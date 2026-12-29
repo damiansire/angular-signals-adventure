@@ -119,17 +119,22 @@
         <div class="vuelo__puesto" [style.--a.deg]="o.angulo">
           <div class="vuelo__obra" [class.vuelo__obra--cerca]="cerca() === o.id">
             <svg viewBox="-190 -275 390 300">
-              @if (o.id === 'tesoreria') {
-                <g
-                  app-tesoreria
-                  [estados]="o.estados"
-                  [valor]="monedas()"
-                  [suena]="cerca() === o.id"
-                />
-              } @else if (o.id === 'mercado') {
-                <g app-mercado [estados]="o.estados" [precio]="pasaje()" [alcanza]="alcanza()" />
-              } @else {
-                <g app-baliza [estados]="o.estados" [lee]="monedas()" />
+              @switch (o.id) {
+                @case ('tesoreria') {
+                  <g
+                    app-tesoreria
+                    [estados]="o.estados"
+                    [valor]="monedas()"
+                    [suena]="cerca() === o.id"
+                  />
+                }
+                @case ('mercado') {
+                  <g app-mercado [estados]="o.estados" [precio]="pasaje()" [alcanza]="alcanza()" />
+                }
+                @case ('baliza') {
+                  <g app-baliza [estados]="o.estados" [lee]="monedas()" />
+                }
+                @default never;
               }
             </svg>
           </div>
@@ -215,24 +220,29 @@
             }
             @for (o of obras(); track o.id) {
               <g [attr.transform]="'rotate(' + o.angulo + ' 0 900)'">
-                @if (o.id === 'tesoreria') {
-                  <path d="M-98 8V-34H98V8Z" fill="#dccaa2" />
-                  <rect x="-68" y="-164" width="136" height="130" rx="24" fill="#f2ab41" />
-                  <circle cy="-96" r="36" fill="#fff8e6" />
-                  <path d="M-10 -198H58L44 -164H6Z" fill="#b9a6ea" />
-                } @else if (o.id === 'baliza') {
-                  <path d="M-36 8L-24 -92H24L36 8Z" fill="#cbbcf2" />
-                  <path d="M-28 -92V-134A28 28 0 0 1 28 -134V-92Z" fill="#ff5a4a" />
-                } @else {
-                  <path d="M-90 -50V-150M90 -50V-150" stroke-width="12" />
-                  <path d="M-106 8V-58H106V8Z" fill="#c98d4f" />
-                  <path d="M-100 -186H100L118 -134H-118Z" fill="#fbf8ef" />
-                  <path
-                    d="M-64 -186H-26L-32 -134H-78ZM26 -186H64L78 -134H32Z"
-                    fill="#4fb39b"
-                    stroke-width="3"
-                  />
-                  <rect x="-62" y="-252" width="124" height="54" rx="12" fill="#2b2433" />
+                @switch (o.id) {
+                  @case ('tesoreria') {
+                    <path d="M-98 8V-34H98V8Z" fill="#dccaa2" />
+                    <rect x="-68" y="-164" width="136" height="130" rx="24" fill="#f2ab41" />
+                    <circle cy="-96" r="36" fill="#fff8e6" />
+                    <path d="M-10 -198H58L44 -164H6Z" fill="#b9a6ea" />
+                  }
+                  @case ('baliza') {
+                    <path d="M-36 8L-24 -92H24L36 8Z" fill="#cbbcf2" />
+                    <path d="M-28 -92V-134A28 28 0 0 1 28 -134V-92Z" fill="#ff5a4a" />
+                  }
+                  @case ('mercado') {
+                    <path d="M-90 -50V-150M90 -50V-150" stroke-width="12" />
+                    <path d="M-106 8V-58H106V8Z" fill="#c98d4f" />
+                    <path d="M-100 -186H100L118 -134H-118Z" fill="#fbf8ef" />
+                    <path
+                      d="M-64 -186H-26L-32 -134H-78ZM26 -186H64L78 -134H32Z"
+                      fill="#4fb39b"
+                      stroke-width="3"
+                    />
+                    <rect x="-62" y="-252" width="124" height="54" rx="12" fill="#2b2433" />
+                  }
+                  @default never;
                 }
               </g>
             }

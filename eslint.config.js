@@ -121,6 +121,10 @@ module.exports = defineConfig([
       // Gate: control flow moderno también en sus ramas (`@empty`, `@else`).
       "@angular-eslint/template/prefer-at-empty": "error",
       "@angular-eslint/template/prefer-at-else": "error",
+      // Gate: every `@switch` says what happens with the rest. The rule takes any `@default`; one that
+      // draws by type should end in `@default never`, so that a new type without its drawing does not
+      // compile, and one that draws nothing on purpose, in `@default {}`.
+      "@angular-eslint/template/require-switch-default": "error",
     },
   }
 ]);
