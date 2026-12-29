@@ -1,4 +1,4 @@
-import type { SalidaDeAudio } from '../libs/sonido';
+import { sonido, type SalidaDeAudio } from '../libs/sonido';
 import { ESTA_VERSION } from '../libs/esta-version';
 import type { Musica } from './musica-del-presentimiento';
 
@@ -132,11 +132,18 @@ export function tocarGrabada(
       clearTimeout(timer);
       try {
         if (volumen && fuente) {
+          // Suspended (the sound is off), its clock stands still: the fade would be heard when it comes back.
+          if (volumen.context.state !== 'running') {
+            fuente.stop();
+            return;
+          }
           const ahora = volumen.context.currentTime;
           volumen.gain.cancelScheduledValues(ahora);
           volumen.gain.setValueAtTime(volumen.gain.value, ahora);
           volumen.gain.linearRampToValueAtTime(0, ahora + sale);
           fuente.stop(ahora + sale + 0.05);
+          // If the sound is switched off meanwhile, the rest of the fade is not left for later.
+          sonido().cortarAlApagar(fuente);
         }
       } catch {
         // It was already stopped.
@@ -255,24 +262,27 @@ export function tocarEnLinea(
 export function tocarGolpe(salida: SalidaDeAudio | null, ruta: string, volumen: number): void {
   if (!salida) return;
   const { ctx } = salida;
-  const pedido = ctx.currentTime;
+  const pedido = performance.now();
   decodificar(golpes, ctx, ruta)
     .then((buffer) => {
-      // A sting that arrives late has lost its moment.
-      if (ctx.currentTime - pedido > MAXIMA_DEMORA_DEL_GOLPE) return;
+      // A sting that arrives late has lost its moment. Not by the audio's clock: suspended (the sound is
+      // off) it stands still, and what starts then is heard when the sound is back.
+      if (ctx.state !== 'running' || performance.now() - pedido > MAXIMA_DEMORA_DEL_GOLPE_MS)
+        return;
       const g = ctx.createGain();
       g.gain.value = volumen;
       g.connect(salida.salida);
       const fuente = ctx.createBufferSource();
       fuente.buffer = buffer;
       fuente.connect(g);
+      sonido().cortarAlApagar(fuente);
       fuente.start();
     })
     .catch(() => undefined);
 }
 
-/** How late a sting may still start, in seconds: the first time it downloads, after that it is instant. */
-const MAXIMA_DEMORA_DEL_GOLPE = 0.6;
+/** How late a sting may still start: the first time it downloads, after that it is instant. */
+const MAXIMA_DEMORA_DEL_GOLPE_MS = 600;
 
 /** Fetches the stings a scene will need, so the first one is not late. With no sound it does nothing. */
 export function precargarGolpes(salida: SalidaDeAudio | null, rutas: readonly string[]): void {

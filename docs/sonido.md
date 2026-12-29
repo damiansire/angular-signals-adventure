@@ -25,6 +25,10 @@ La plomería (un solo contexto, nada tira) la decidió el
    guarda aparte (`signals-efectos`). Los efectos salen por su propio bus (`salidaDeEfectos()`), así
    que un bucle que ya suena (el zumbido del prólogo, la estática de la colina, el viento de la caída)
    se calla con el botón. La prueba de los auriculares no es un efecto: sigue sonando.
+   Con el sonido apagado el audio se suspende y ningún toque lo abre (2026-12-29): en silencio
+   seguía mezclando la música, que gasta batería. Al prenderlo, la música sigue donde había quedado; los
+   efectos, los golpes y la música que ya se estaba yendo se cortan al apagar, y lo que se apagó mientras
+   tanto no se oye irse.
 4. **Si se prende tarde, la música entra ahí.** Una música que estaba esperando sin sonido empieza
    cuando lo prenden. Un efecto que ya pasó no se dispara tarde.
 5. **Pestaña oculta, silencio.** El audio se congela y vuelve con la pestaña. La excepción es la

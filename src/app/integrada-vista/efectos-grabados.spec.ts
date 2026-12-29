@@ -30,6 +30,22 @@ describe('efectos grabados', () => {
     expect(cuantoSuena('pop')).toBeNull();
   });
 
+  it('an effect that is sounding is cut when the sound is switched off', async () => {
+    const ctx = new OfflineAudioContext(1, 128, 44100);
+    const salida = { ctx: ctx as unknown as AudioContext, salida: ctx.destination };
+    vi.spyOn(window, 'fetch').mockImplementation(async () => new Response(new ArrayBuffer(4)));
+    vi.spyOn(ctx, 'decodeAudioData').mockResolvedValue(ctx.createBuffer(1, 128, 44100));
+    const fuentes = vi.spyOn(ctx, 'createBufferSource');
+    const cortar = vi.spyOn(sonido(), 'cortarAlApagar');
+    try {
+      precargarLosDeLaEscena(['salto'], salida);
+      await vi.waitFor(() => expect(tocarEfecto('salto', {}, salida)).toBe(true));
+      expect(cortar).toHaveBeenCalledExactlyOnceWith(fuentes.mock.results[0].value);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it('the whole batch gives way to what the scene needs now, and has time to wait its turn', async () => {
     const abrir = () => {
       const ctx = new OfflineAudioContext(1, 128, 44100);

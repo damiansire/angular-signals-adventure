@@ -205,6 +205,13 @@ export interface Sonido {
   decirGrabada(grabada: string | null): void;
   /** Corta todo lo que está sonando o agendado. */
   callar(): void;
+  /**
+   * For whoever plays a sound of its own that is about to end (an effect, a sting, a music on its way
+   * out): switching the sound off cuts it, at once if it is already off. The audio is suspended then,
+   * and it would go on where it was when the sound is back, minutes later. What is cut is `sale`, when
+   * the source goes out through a node with others.
+   */
+  cortarAlApagar(fuente: AudioScheduledSourceNode, sale?: AudioNode): void;
   /** Para quien sintetiza lo suyo (la intro, el prólogo). `null` si no hay audio todavía. */
   salida(): SalidaDeAudio | null;
   /**
@@ -330,6 +337,8 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
   const listas = new Map<string, AudioBuffer>();
   const decodificando = new Set<string>();
   const grabacionesSonando = new Set<AudioBufferSourceNode>();
+  /** What others play and is about to end, with the node that cuts it. */
+  const porTerminar = new Map<AudioScheduledSourceNode, AudioNode>();
   /** La de `decirGrabada` que se pidió antes de estar lista: suena al llegar. */
   let enEspera: string | null = null;
 
@@ -458,6 +467,9 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
   }
 
   function desbloquear(): void {
+    // With the sound off nothing opens the audio, which costs battery even in silence: `alternar(true)`,
+    // always inside a gesture, does it.
+    if (!encendido) return;
     aSalvo(() => {
       if (!ctx) {
         ctx = crearContexto();
@@ -468,7 +480,7 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
         const compresor = ctx.createDynamicsCompressor();
         compresor.connect(ctx.destination);
         salidaComun = ctx.createGain();
-        salidaComun.gain.value = encendido ? VOLUMEN_COMUN : 0;
+        salidaComun.gain.value = VOLUMEN_COMUN;
         salidaComun.connect(compresor);
         busDeMusica = ctx.createGain();
         busDeMusica.connect(salidaComun);
@@ -529,8 +541,17 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
       aSalvo(() => {
         if (salidaComun) salidaComun.gain.value = encendido ? VOLUMEN_COMUN : 0;
       });
-      if (!encendido) callar();
-      else cargar();
+      if (encendido) desbloquear();
+      else {
+        callar();
+        for (const sale of porTerminar.values()) sale.disconnect();
+        porTerminar.clear();
+        // Off and on again in one go: the browser may still be suspending when it was asked to go on.
+        const seguir = (): void => {
+          if (encendido) desbloquear();
+        };
+        aSalvo(() => void ctx?.suspend().then(seguir, seguir));
+      }
       for (const fn of oyentes) fn(encendido);
       return encendido;
     },
@@ -603,6 +624,15 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
       else enEspera = grabada;
     },
     callar,
+    cortarAlApagar(fuente, sale = fuente) {
+      // The browser takes a moment to suspend: until then the audio still says it is running.
+      if (!encendido) {
+        sale.disconnect();
+        return;
+      }
+      porTerminar.set(fuente, sale);
+      fuente.addEventListener('ended', () => porTerminar.delete(fuente), { once: true });
+    },
     salida: () => (listo() && ctx && salidaComun ? { ctx, salida: salidaComun } : null),
     salidaDeMusica: () => (listo() && ctx && busDeMusica ? { ctx, salida: busDeMusica } : null),
     salidaDeEfectos: () => (listo() && ctx && busDeEfectos ? { ctx, salida: busDeEfectos } : null),

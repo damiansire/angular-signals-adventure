@@ -168,6 +168,7 @@ export function tocarEfecto(
     fuente.buffer = buffer;
     if (como.tono) fuente.playbackRate.value = como.tono;
     fuente.connect(g);
+    sonido().cortarAlApagar(fuente);
     const inicio = ctx.currentTime;
     fuente.start(inicio);
     const dura = cuantoSuena(cual, como);
