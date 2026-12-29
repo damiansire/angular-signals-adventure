@@ -200,6 +200,16 @@ describe('PlanetaComponent', () => {
     await vi.waitFor(() => expect(el.querySelector('.vl__angie .taza')).toBeNull(), 4000);
   }, 15_000);
 
+  it('at breakfast her cup covers the hug of each sip: it is not measured', async () => {
+    const mide = vi.spyOn(SVGGraphicsElement.prototype, 'getCTM');
+    const el = await abrir('desayunar');
+    await vi.waitFor(
+      () => expect(el.querySelector('.pl__angie--con-taza .mv--abraza')).not.toBeNull(),
+      9000,
+    );
+    expect(mide).not.toHaveBeenCalled();
+  }, 15_000);
+
   it('fuera de la Navidad no hay nieve, ni gorro, ni canciones navideñas en la radio', async () => {
     const el = await abrir();
     expect(el.querySelector('.pl__nevar')).toBeNull();
