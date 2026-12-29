@@ -192,9 +192,14 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       ofrecer los auriculares cada 6,4 s (`ofrecer`): sus muelles casi no llegan a asentarse, y esos
       cuadros son sus gestos, no un loop vacío (antes, con sonido, bailaba sin parar; 2026-12-18).
 - [ ] (2026-12-23) Las naves de la tripulación tampoco laten fuera de vista: con la hoja del viaje o
-      la práctica scrolleadas seguían unas 640 escrituras de atributos por segundo. Medir con un
-      `MutationObserver` de atributos sobre `app-tripulacion`, scrolleando con la rueda: cero afuera, y
-      vuelven a flotar al volver. Con spec.
+      la práctica scrolleadas seguían unas 640 escrituras de atributos por segundo. Medir con
+      `getAnimations({ subtree: true })` sobre `app-tripulacion`, scrolleando con la rueda: ninguna
+      afuera, y vuelven a flotar al volver. Con spec.
+- [ ] (2026-12-29) Un loop de GSAP o de rAF sobre algo decorativo, y hasta un tween que espera su
+      `delay`, mantiene despierta la página entera mientras se lee: va con `transform` u `opacity` en
+      CSS o `element.animate` (`libs/vaiven.ts`). En un elemento SVG, `rotate`, `scale` y `translate`
+      sueltas nunca van al compositor en Chromium; escritas como `transform`, sí. Medir los `Commit`
+      del hilo principal en una traza con la pantalla quieta: cero.
 - [ ] Toda animación infinita sobre algo en opacidad 0 queda pausada. Verificar
       con `getComputedStyle(el).animationPlayState`, no leyendo la regla: un
       shorthand `animation` más específico resetea el play-state y le gana. Defecto resuelto
