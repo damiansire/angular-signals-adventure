@@ -134,6 +134,25 @@ describe('IntegradaVistaComponent', () => {
     fixture.destroy();
   });
 
+  it("the hill's own loops on SVGs move with transform, Angie's aside: loose scale and rotate never composite", async () => {
+    const fixture = await montar();
+    const colina = fixture.nativeElement.querySelector('.tusi__overlay') as HTMLElement;
+    for (const pieza of colina.children) pieza.classList.remove('ini--sin-armar');
+    const loops = colina
+      .getAnimations({ subtree: true })
+      .filter(
+        (a): a is CSSAnimation => a instanceof CSSAnimation && a.animationName.includes('ini-'),
+      )
+      .map((a) => ({ nombre: a.animationName, efecto: a.effect as KeyframeEffect }))
+      .filter(({ efecto }) => efecto.target instanceof SVGElement);
+    expect(loops.length).toBeGreaterThan(12);
+    const sueltos = loops.filter(({ efecto }) =>
+      efecto.getKeyframes().some((k) => 'scale' in k || 'rotate' in k || 'translate' in k),
+    );
+    expect(sueltos.map(({ nombre }) => nombre)).toEqual([]);
+    fixture.destroy();
+  });
+
   describe('la colina tapada por el viaje', () => {
     it('una cinemática la tapa: deja de animar y de recibir foco, y vuelve al terminar', async () => {
       const fixture = await montar();
