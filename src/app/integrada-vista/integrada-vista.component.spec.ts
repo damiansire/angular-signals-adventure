@@ -4,13 +4,17 @@ import {
   DeferBlockState,
   TestBed,
 } from '@angular/core/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { ErrorHandler, provideZonelessChangeDetection } from '@angular/core';
 import { Location } from '@angular/common';
 import { Router, provideRouter } from '@angular/router';
 
 import { IntegradaVistaComponent } from './integrada-vista.component';
 import { TripulacionComponent } from '../components-draw/tripulacion/tripulacion.component';
 import { cuadrosFalsos, hasta } from './testing/cuadros';
+import type { RouteItem } from '../interfaces/route-item.interface';
+import { ARBOL_DE_SIGNAL_SPACE } from './arbol-de-signal-space';
+import { PAGINAS_DEL_MANUAL, type PaginaDelManual } from './manual-de-a-bordo';
+import type { Parada } from './viaje';
 import { LLEGA_DE_LA_ELECCION } from './planeta/llegada';
 import { parseWhereQuery } from './url-sync';
 import { CLAVE_PARTIDA } from '../libs/partida';
@@ -37,6 +41,10 @@ describe('IntegradaVistaComponent', () => {
       abrirCinematica(capitulo: number): Promise<void>;
       alTerminarCinematica(): void;
       leerEtapa(concepto: number, desde: number): Promise<void>;
+      leerManual(paginas: readonly PaginaDelManual[]): Promise<boolean>;
+      irAPagina(i: number): void;
+      pedirPorAdelantado(paradas: readonly Parada[]): Promise<void>;
+      viajar(): Promise<void>;
       mostrarElFin(): Promise<void>;
       pasarPorLaBase(concepto: number, destino: number | undefined): Promise<boolean>;
       salirDeLaBase(salida: 'volando' | 'boton'): void;
@@ -516,6 +524,84 @@ describe('IntegradaVistaComponent', () => {
         expect(pedidos[0]).toHaveBeenCalled();
         expect(pedidos[1], 'la página 2 se pide con la 1 a la vista').toHaveBeenCalled();
         expect(pedidos[2]).not.toHaveBeenCalled();
+        fixture.destroy();
+      }),
+    );
+
+    it(
+      'with the last page on screen it asks for what follows, and a dead network breaks nothing',
+      sinElAvisoDelResizeObserver(async () => {
+        const [primera] = signalsRoutesTree[5].subLevels!;
+        const pedida = vi
+          .spyOn(primera as Required<typeof primera>, 'loadComponent')
+          .mockRejectedValue(new TypeError('Failed to fetch'));
+        const fixture = await montar();
+        const falla = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError');
+
+        void viaje(fixture).leerEtapa(4, signalsRoutesTree[4].subLevels!.length - 1);
+        await vi.waitFor(() => expect(pedida).toHaveBeenCalledOnce(), 5000);
+        await fixture.whenStable();
+
+        const subhost = fixture.nativeElement.querySelector('.manual-suelto .subhost');
+        expect(subhost.childElementCount, 'the page is still there').toBeGreaterThan(0);
+        expect(falla).not.toHaveBeenCalled();
+        fixture.destroy();
+      }),
+    );
+
+    it(
+      "the manual's last page asks for the tree, which is read next, and then for the journey",
+      sinElAvisoDelResizeObserver(async () => {
+        const [primera] = signalsRoutesTree[0].subLevels!;
+        const pedida = vi.spyOn(primera as Required<typeof primera>, 'loadComponent');
+        const arbol = vi.spyOn(ARBOL_DE_SIGNAL_SPACE, 'cargar');
+        const fixture = await montar();
+        void viaje(fixture).leerManual(PAGINAS_DEL_MANUAL.slice(-2));
+        await fixture.whenStable();
+        const subhost = fixture.nativeElement.querySelector('.prologo .subhost') as HTMLElement;
+        await hasta(() => subhost.childElementCount > 0);
+        await new Promise((listo) => setTimeout(listo, 200));
+        expect(arbol, 'not with pages still to read').not.toHaveBeenCalled();
+        expect(pedida).not.toHaveBeenCalled();
+
+        viaje(fixture).irAPagina(1);
+        await vi.waitFor(() => expect(pedida).toHaveBeenCalled(), 5000);
+        expect(arbol).toHaveBeenCalledOnce();
+        expect(arbol.mock.invocationCallOrder[0]).toBeLessThan(pedida.mock.invocationCallOrder[0]);
+        fixture.destroy();
+      }),
+    );
+
+    it('the first failure ends the list of what is asked for ahead', async () => {
+      const [a, b] = [4, 5].map((concepto) =>
+        vi.spyOn(signalsRoutesTree[concepto].subLevels![0] as Required<RouteItem>, 'loadComponent'),
+      );
+      a.mockRejectedValue(new TypeError('Failed to fetch'));
+      const fixture = await montar();
+      const paradas = [4, 5].map((concepto) => ({ que: 'pagina', concepto, pagina: 0 }) as const);
+
+      await viaje(fixture).pedirPorAdelantado(paradas);
+      expect(a).toHaveBeenCalledOnce();
+      expect(b).not.toHaveBeenCalled();
+      fixture.destroy();
+    });
+
+    it(
+      'while a cinematic plays it asks for the sheet that follows',
+      sinElAvisoDelResizeObserver(async () => {
+        const [primera] = signalsRoutesTree[4].subLevels!;
+        const pedida = vi.spyOn(primera, 'loadComponent' as never);
+        history.replaceState(null, '', `${location.pathname}?nivel=5`);
+        const fixture = await montar();
+        history.replaceState(null, '', location.pathname);
+        const host: HTMLElement = fixture.nativeElement;
+
+        void viaje(fixture).viajar();
+        await vi.waitFor(() => expect(host.querySelector('app-cinematica')).not.toBeNull(), 5000);
+        await vi.waitFor(() => expect(pedida).toHaveBeenCalled(), 5000);
+
+        expect(host.querySelector('app-cinematica'), 'still playing').not.toBeNull();
+        expect(host.querySelector('.manual-suelto')).toBeNull();
         fixture.destroy();
       }),
     );

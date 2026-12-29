@@ -89,6 +89,7 @@ import { LO_QUE_DICE_EL_SOL, LO_QUE_RESPONDE_ANGIE } from './intercambio-del-sol
 import { LO_QUE_DECIDE, LO_QUE_PRESIENTE } from './pensamientos-de-la-colina';
 import type { HuecoDelPrologo } from './operadores-del-prologo';
 import type { LuzEnLaVentana } from './lore-inicial/lore-inicial';
+import { ARBOL_DE_SIGNAL_SPACE } from './arbol-de-signal-space';
 import { PAGINAS_DEL_MANUAL, pasoEnElManual, type PaginaDelManual } from './manual-de-a-bordo';
 import { HojaDelHuecoComponent } from './hoja-del-hueco/hoja-del-hueco.component';
 import { PAGINA_DEL_MANUAL } from '../signals/level-0-introduction/manual/pagina-del-manual';
@@ -134,6 +135,7 @@ import { BaseComponent, type SalidaDeLaBase } from './base/base.component';
 import { ContadorDeMonedasComponent } from './taller/contador-de-monedas.component';
 import { TallerComponent } from './taller/taller.component';
 import { CinematicaComponent } from './cinematicas/cinematica.component';
+import { cargarEscena } from './cinematicas/escenas';
 import { PUNTOS_DEL_PROLOGO } from './puntos-del-prologo';
 import { despuesDelAviso, entradaDeLaHistoria, vaElLore } from './retomar';
 import { medirElRecorrido } from './estadisticas-del-recorrido';
@@ -152,7 +154,10 @@ import {
   finDelViaje,
   lugarDelLink,
   paginasDeEtapa,
+  paradasDe,
+  paradasTrasLaHoja,
   siguienteEtapa,
+  type Parada,
 } from './viaje';
 
 /** The most touches "Muéstrame" makes on a page of the journey: 1/2 wraps five values. */
@@ -475,6 +480,7 @@ export class IntegradaVistaComponent {
   private readonly subComponents: RouteItem[][] = signalsRoutesTree.map(
     (lvl) => lvl.subLevels ?? [],
   );
+  private readonly paginasPorConcepto = this.subComponents.map((subs) => subs.length);
 
   /**
    * El boot falló. La colina y el prólogo son imperativos: sin esto, cualquier excepción en el
@@ -572,14 +578,72 @@ export class IntegradaVistaComponent {
   });
 
   /**
-   * Los guiones de las trece cinemáticas se piden recién cuando hacen falta (al llegar a un
-   * capítulo): en el bundle inicial eran 12 kB de texto que casi nadie lee en el primer segundo. Se
-   * piden una sola vez.
+   * What is coming, asked for while the player still reads or watches what is on screen (ADR 0025):
+   * changing scene does not wait for the network. One after the other, so what comes first has the
+   * line to itself; `import()` downloads each file once, whoever asks for it.
+   *
+   * Imported here and not with `prefetch` in the `@defer` blocks: a block whose prefetch fails reports
+   * it at once, and that reloads the page (`libs/version-nueva`) in the middle of what is being read.
+   *
+   * Here a failure is silent, and the scene asks again when its turn comes. Except in WebKit when the
+   * module arrived and a file it imports did not: it never asks for that one again, and opening the
+   * scene reloads the page, back to the start with the game saved. So the first failure ends the list:
+   * a network that is failing does not get to break the scenes after it.
    */
-  private datosCinematicas: Promise<typeof import('./cinematicas/cinematicas-datos')> | null = null;
-  private cargarDatosCinematicas(): Promise<typeof import('./cinematicas/cinematicas-datos')> {
-    this.datosCinematicas ??= import('./cinematicas/cinematicas-datos');
-    return this.datosCinematicas;
+  private async pedirPorAdelantado(paradas: readonly Parada[]): Promise<void> {
+    try {
+      for (const parada of paradas) await this.pedir(parada);
+    } catch {
+      // Nothing on screen depends on it.
+    }
+  }
+
+  private pedir(parada: Parada): Promise<unknown> {
+    switch (parada.que) {
+      case 'cinematica':
+        return Promise.all([
+          import('./cinematicas/cinematicas-datos'),
+          import('./cinematicas/cinematica.component'),
+          cargarEscena(parada.capitulo),
+        ]);
+      case 'pagina': {
+        const { concepto, pagina } = parada;
+        const paginas = paginasDeEtapa(
+          CAPITULO_DE_CONCEPTO[concepto],
+          this.subComponents[concepto] ?? [],
+        );
+        return Promise.all([
+          paginas[pagina]?.cargar(),
+          import('../components-draw/tripulacion/tripulacion.component'),
+          import('../components-draw/tripulacion/objetos-del-mundo'),
+          import('../components-draw/remache/remache.component'),
+          import('../signals/level-0-introduction/manual/mano-guia.component'),
+          import('./taller/contador-de-monedas.component'),
+        ]);
+      }
+      case 'arbol':
+        return ARBOL_DE_SIGNAL_SPACE.cargar();
+      case 'base':
+        return import('./base/base.component');
+      case 'taller':
+        return import('./taller/taller.component');
+    }
+  }
+
+  /**
+   * What follows the last page of the open book. In the prologue, after the manual comes Signal
+   * Space's tree, and after it the journey.
+   */
+  private paradasTrasElLibro(): readonly Parada[] {
+    const libro = this.libro();
+    if (libro.concepto !== undefined)
+      return paradasTrasLaHoja(libro.concepto, this.paginasPorConcepto);
+    const viaje = paradasDe(this.lugarDelViaje(), this.paginasPorConcepto);
+    return libro === MANUAL ? [{ que: 'arbol' }, ...viaje] : viaje;
+  }
+
+  private lugarDelViaje(): LugarDelViaje {
+    return this.partida().viaje ?? { concepto: 0, pagina: -1 };
   }
 
   /**
@@ -1142,7 +1206,8 @@ export class IntegradaVistaComponent {
       () => {
         tele?.prender();
         // Con la página a la vista se pide la que sigue: pasar de página no espera a la red.
-        void siguiente?.cargar().catch(() => undefined);
+        if (siguiente) void siguiente.cargar().catch(() => undefined);
+        else void this.pedirPorAdelantado(this.paradasTrasElLibro());
       },
     );
     const vigia = this.enc ? vigilarEstampado(host, this.enc) : null;
@@ -1413,7 +1478,7 @@ export class IntegradaVistaComponent {
     // en lo que las páginas montan a mano, para que el CSS scopeado les aplique.
     const escenario = this.host.querySelector('#stage');
     this.enc = escenario && atributoDeEncapsulacion(escenario);
-    const subCounts = this.subComponents.map((subs) => subs.length);
+    const subCounts = this.paginasPorConcepto;
     this.partida.set(cargarPartida(this.almacen, subCounts));
     vestirLasNaves(this.partida().equipo);
     this.contarMonedas();
@@ -1524,7 +1589,7 @@ export class IntegradaVistaComponent {
   }
 
   protected async abrirCinematica(capitulo: number): Promise<void> {
-    const { cinematicaDe } = await this.cargarDatosCinematicas();
+    const { cinematicaDe } = await import('./cinematicas/cinematicas-datos');
     const cine = cinematicaDe(capitulo);
     if (!cine || this.cinematica()) return;
     this.cinematicaCompleta.set(
@@ -1584,10 +1649,12 @@ export class IntegradaVistaComponent {
   private async viajar(): Promise<void> {
     if (this.viajando) return;
     this.viajando = true;
-    const subs = this.subComponents.map((s) => s.length);
-    let lugar: LugarDelViaje = this.partida().viaje ?? { concepto: 0, pagina: -1 };
+    const subs = this.paginasPorConcepto;
+    let lugar: LugarDelViaje = this.lugarDelViaje();
     try {
       while (lugar.concepto < subs.length) {
+        // The place itself, all at once and before its music, and the sheet while its cinematic plays.
+        void this.pedirPorAdelantado(paradasDe(lugar, subs));
         this.guardar(conViaje(conPunto(this.partida(), { lugar: 'viaje' }), lugar));
         this.mostrarEnLaBarra(lugar);
         const capitulo = CAPITULO_DE_CONCEPTO[lugar.concepto];
@@ -1607,6 +1674,7 @@ export class IntegradaVistaComponent {
         lugar = volaron ? { ...sigue, pagina: 0 } : sigue;
       }
       if (!esElFin(lugar, subs)) {
+        void this.pedirPorAdelantado(paradasDe(lugar, subs));
         // El cierre: recargar acá vuelve a la revelación, no al principio del viaje.
         this.guardar(conViaje(conPunto(this.partida(), { lugar: 'viaje' }), lugar));
         this.sacarDeLaBarra();
