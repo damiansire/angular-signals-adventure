@@ -19,6 +19,9 @@ export const COMO_GSAP = {
   'sine.inOut': 'cubic-bezier(0.3642, 0, 0.6358, 1)',
   'power1.in': 'cubic-bezier(0.3333, 0, 0.6667, 0.3333)',
   'power1.out': 'cubic-bezier(0.3333, 0.6667, 0.6667, 1)',
+  'power2.in': 'cubic-bezier(0.3333, 0, 0.6667, 0)',
+  'power2.out': 'cubic-bezier(0.3333, 1, 0.6667, 1)',
+  'back.out(2.5)': 'cubic-bezier(0.3333, 1.8333, 0.6667, 1)',
 } as const;
 
 /** From where it is drawn to `hasta` and back, without end. Each way takes `ms`. */
