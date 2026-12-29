@@ -105,9 +105,44 @@ cambian lo que enseña una página o cómo se juega. Rutas desde `src/app/signal
       `.aa__parlante`, y la radio dejaría de verse. Probado el 2026-12-29 con 28 escenas en escritorio.
       Cambio: decidir qué estado se quiere capturar. Esfuerzo: chico.
 
+## Rendimiento, lo que quedó del 2026-12-29
+
+Salieron de medir la app entera en Chromium, con CPU de hilo por cuadro y las dos versiones por turnos.
+
+- [ ] **C21. El planeta se corta al cerrar la ventana en una pantalla muy ancha.** A 3396×1355, casi todos
+      los cierres de la lluvia en `/music` pierden el planeta, o un pedazo, durante un cuadro. Ya pasaba
+      antes de sacar el planeta del cuadro. Es el mismo problema que un zoom grande sobre SVG: Chromium
+      no llega a pintar los mosaicos de la escala nueva. Esfuerzo: medio.
+- [ ] **C22. La huida de las luces del lore no entra en 16,7 ms.** Diez segundos a 17,2 ms de hilo principal
+      por cuadro en una PC. Son 125 luces con tres nodos cada una que cambian de forma en cada cuadro.
+      Cambio: dibujarlas en un canvas, comparando que se vean igual. Esfuerzo: medio.
+- [ ] **C23. Cada deploy hace bajar todo de nuevo.** GitHub Pages da diez minutos de caché y un ETag por
+      fecha, no por contenido: un mp3 o un chunk que no cambió baja entero. La salida es un service
+      worker mínimo que guarde sólo lo que lleva hash, nunca el HTML. Pide un ADR y una versión que se
+      desregistre sola. Esfuerzo: medio.
+- [ ] **C24. Las estrellas del inicio, por zonas.** Cada una titila con su propia capa. Agrupadas de a 4 o 5
+      vecinas, el inicio baja de 5,35 a 4,64 ms por cuadro y de 139 a 82 capas a 3440 px. Cambia apenas lo
+      que se ve: espera a Damian (rama `perf/inicio-stars`). Esfuerzo: hecho.
+- [ ] **C25. Dos fundidos que nunca corren.** Angular renombra los `@keyframes` por archivo de estilos, así que
+      una animación que nombra los de otro archivo no hace nada. La hoja de cada etapa
+      (`manual-de-a-bordo.css:17`) tendría que entrar con un fundido de 0,3 s, y Angie
+      (`viaje-guia.css:33`) aparecer en la esquina cuando la página se asienta. Cambia lo que se ve: espera
+      a Damian (lo primero, en la rama `fix/fades-that-never-ran`). Esfuerzo: chico.
+- [ ] **C26. El manual del prólogo sigue despierto por Angie y sus portadas.** Sus loops usan `rotate` y
+      `translate` sueltos sobre SVG, que Chromium nunca pasa al compositor. Los de Angie ya están
+      escritos con `transform` (rama `perf/angie-on-the-compositor`): medirlos con las naves ya en
+      `master`. Esfuerzo: chico.
+
 ## Revisado y descartado
 
 Para no volver a discutirlo sin un motivo nuevo:
+
+- **Autohospedar las fuentes en Pages** (2026-12-29). Google las da con un año de caché y Pages con diez
+  minutos: en la segunda visita sería peor. Se reabre con C23.
+- **Prerender con `@angular/ssr`** (2026-12-29). Mandaría 3.371 nodos en el HTML de una vista imperativa.
+- **La ola dorada del llamado con opacidad** (2026-12-29). Medida: la colina no mejora, porque Angie ya
+  tiene despierto el hilo principal.
+- **Animaciones en pausa para mover las capas del vuelo** (2026-12-29). Medida en celular, empeora.
 
 - **Renombrar las constantes en mayúsculas.** Son 136 archivos, y la guía de Google, a la que remite
   la de Angular, las pide así.
