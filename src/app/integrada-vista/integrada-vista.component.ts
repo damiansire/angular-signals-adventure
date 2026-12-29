@@ -1946,9 +1946,8 @@ export class IntegradaVistaComponent {
     };
     host.appendChild(ref.location.nativeElement);
     this.appRef.attachView(ref.hostView);
-    // La app es zoneless: montar desde la promesa de la carga no agenda ningún tick, así que la
-    // vista recién adjuntada nunca correría su primera CD y quedaría en blanco. Forzamos la
-    // detección inicial acá; las interacciones posteriores ya agendan su propio tick.
+    // `attachView` already schedules a tick, but the caller stamps this tree and tells the page it is
+    // mounted right after: what `@if` and `@for` draw has to be there now, not in the next task.
     try {
       ref.changeDetectorRef.detectChanges();
     } catch (error) {
