@@ -63,6 +63,12 @@ jobs:
       # Both languages at once (docs/version-en-ingles.md): each build has its own output folder.
       - name: Build de producción
         run: |
-          npx ng build & es=$!
-          npm run build:en & en=$!
+          npx ng build --stats-json & es=$!
+          npm run build:en -- --stats-json & en=$!
           wait $es && wait $en
+      # The same step as the deploy: it fails if the first screen of a page is no longer a file of the
+      # build, and that has to be known here and not after the merge.
+      - name: Páginas compartibles (como en el deploy)
+        run: |
+          cp -r dist/angular-examples-en/browser/en dist/angular-examples/browser/en
+          node scripts/paginas-compartibles.mjs
