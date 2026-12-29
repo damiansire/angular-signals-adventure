@@ -85,7 +85,9 @@ process.on('uncaughtException', async (e) => {
   await b.close();
   process.exit(1);
 });
-await page.goto('http://localhost:' + (process.env.PUERTO ?? 4390) + '/' + ruta + '?probar');
+await page.goto(
+  'http://localhost:' + (process.env.PUERTO ?? 4390) + '/' + ruta.replace(/^\/+/, '') + '?probar',
+);
 await page.waitForFunction(() => window.juego);
 const luna = async (t, ms = 900, suelta = true) => {
     const m = await mirar(),

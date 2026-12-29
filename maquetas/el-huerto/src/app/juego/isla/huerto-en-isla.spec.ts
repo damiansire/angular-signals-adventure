@@ -174,6 +174,18 @@ describe('digging and sowing', () => {
     expect(j.ve.foto.map((p) => p.nombre)).toEqual(['rábano', 'lechuga', 'lechuga']);
   });
 
+  it('sows from the keyboard in the hole that was just dug, also if it opened a bit away', () => {
+    const { j } = empezar();
+    j.apuntarLaTierra(true);
+    j.usarLaMira();
+    // Too near the first hole to dig there, and too far to touch it.
+    for (let i = 0; i < 2; i++) j.moverLaMira(1, 0);
+    j.usarLaMira();
+    expect(j.ve.hoyos.length).toBe(2);
+    j.usarLaMira();
+    expect(j.ve.foto.map((p) => p.hoyo)).toEqual([j.ve.hoyos[1]!.n]);
+  });
+
   it('plants the two lettuces also when there is no room for one more hole', async () => {
     const { j, lienzo } = empezar(),
       enRueda = (n: number): [number, number] =>

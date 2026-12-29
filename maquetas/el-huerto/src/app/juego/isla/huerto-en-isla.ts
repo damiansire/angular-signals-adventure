@@ -331,7 +331,8 @@ export class HuertoEnIsla extends Huerto {
       const e = this.empujeDesde(p, this.sitioDe(x, i));
       if (Math.abs(e) > 0.3 && !this.calma) this.fisica(x.cuerpo).balanceo.v += 3 * e;
     });
-    if (!this.miraFija) this.mira = null;
+    // With the keyboard the ring goes to the hole, that may be a bit away: the next Enter sows in it.
+    this.mira = this.miraFija ? p : null;
     this.cavados++;
     this.anotar('cava', { van: this.cavados });
     this.avisarLugares();
