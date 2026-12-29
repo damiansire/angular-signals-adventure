@@ -36,6 +36,8 @@ import {
   letrasDelLlamado,
   planDeLaPrueba,
   vueloDeLaCaida,
+  TITILEO_S,
+  zonasDelTitileo,
   type EscenarioDeLaCaida,
 } from './aviso-auriculares';
 import { LUZ_DEL_CHOQUE_MS, luzDelChoque } from '../inicio-angie';
@@ -81,6 +83,45 @@ describe('aviso de auriculares', () => {
       expect(estrellasDelAlba(7, 30)).toEqual(estrellasDelAlba(7, 30));
     });
 
+    it('twinkle by neighbourhoods: every star in one, 4 or 5 in each, and none over another', () => {
+      const estrellas = estrellasDelAlba(11, 70);
+      const zonas = zonasDelTitileo(estrellas);
+      expect(zonas.flatMap((z) => z.estrellas).length).toBe(estrellas.length);
+      expect(new Set(zonas.flatMap((z) => z.estrellas))).toEqual(new Set(estrellas));
+      const cajas = zonas.map(({ estrellas: vecinas }) => {
+        expect([4, 5]).toContain(vecinas.length);
+        const xs = vecinas.map((e) => e.x);
+        const ys = vecinas.map((e) => e.y);
+        return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      });
+      for (const [i, [x0, x1, y0, y1]] of cajas.entries())
+        for (const [a0, a1, b0, b1] of cajas.slice(i + 1))
+          expect(x1 < a0 || a1 < x0 || y1 < b0 || b1 < y0).toBe(true);
+    });
+
+    it('do not get brighter and darker at once: in any stretch of the sky they take turns', () => {
+      const zonas = zonasDelTitileo(estrellasDelAlba(11, 70));
+      // The four quarters of a wide window, and the night of a phone.
+      for (const [desde, hasta] of [
+        [0, 480],
+        [480, 960],
+        [960, 1440],
+        [1440, 1920],
+        [960, 1210],
+      ]) {
+        const aLaVista = zonas.flatMap(({ retraso, estrellas }) =>
+          estrellas.filter((e) => e.x >= desde && e.x < hasta).map(() => retraso),
+        );
+        const brillos = Array.from({ length: 40 }, (_, i) => {
+          const s = (i / 40) * TITILEO_S;
+          const deCada = aLaVista.map((r) => Math.cos(((s + r) / TITILEO_S) * 2 * Math.PI));
+          return deCada.reduce((a, b) => a + b, 0) / deCada.length;
+        });
+        // 1 is all of them together.
+        expect(Math.max(...brillos), `from ${desde} to ${hasta}`).toBeLessThan(0.35);
+      }
+    });
+
     it('quedan en la mitad de arriba del dibujo, donde todavía es de noche', () => {
       for (const e of estrellasDelAlba(7, 200)) {
         expect(e.x).toBeGreaterThanOrEqual(0);
@@ -93,9 +134,9 @@ describe('aviso de auriculares', () => {
 
   describe('el cielo responde', () => {
     const estrellas = [
-      { x: 100, y: 100, r: 2, retraso: 0 },
-      { x: 180, y: 100, r: 2, retraso: 0 },
-      { x: 900, y: 300, r: 2, retraso: 0 },
+      { x: 100, y: 100, r: 2 },
+      { x: 180, y: 100, r: 2 },
+      { x: 900, y: 300, r: 2 },
     ];
 
     it('el puntero enciende las estrellas a su alcance, y solo esas', () => {

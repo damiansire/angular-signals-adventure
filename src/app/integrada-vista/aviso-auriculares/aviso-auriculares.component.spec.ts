@@ -5,7 +5,7 @@ import { sonido } from '../../libs/sonido';
 import { musicaDeFondo } from '../musica-de-fondo';
 import { hasta } from '../testing/cuadros';
 import { AvisoAuricularesComponent } from './aviso-auriculares.component';
-import { CLAVE_EXPERIENCIA } from './aviso-auriculares';
+import { CLAVE_EXPERIENCIA, TITILEO_S } from './aviso-auriculares';
 import { EFECTOS_DE_LA_CAIDA } from './sonido-de-la-caida';
 
 const boton = (host: HTMLElement, clase: string): HTMLButtonElement =>
@@ -252,6 +252,30 @@ describe('AvisoAuricularesComponent, las dos opciones', () => {
     await fixture.whenStable();
     return { fixture, host: fixture.nativeElement as HTMLElement, pasos };
   }
+
+  it('its sky of 70 stars twinkles with a loop for each neighbourhood', async () => {
+    const { host } = await abrir();
+    const titileos = host
+      .querySelector('.aa__cielo')!
+      .getAnimations({ subtree: true })
+      .filter((a) => a instanceof CSSAnimation && a.animationName.endsWith('aa-titila'));
+    expect(titileos.length).toBeGreaterThan(0);
+    expect(titileos.length).toBeLessThanOrEqual(18);
+    for (const t of titileos) expect(t.effect!.getTiming().duration).toBe(TITILEO_S * 1000);
+  });
+
+  it('a glint keeps the beat of the star it is on', async () => {
+    const { host } = await abrir();
+    const destellos = [...host.querySelectorAll<SVGElement>('.aa__destello-estrella')];
+    expect(destellos.length).toBeGreaterThan(0);
+    for (const destello of destellos) {
+      const [, x, y] = destello.parentElement!.getAttribute('transform')!.match(/\((\S+) (\S+)\)/)!;
+      const zona = host
+        .querySelector(`.aa__zona circle[cx="${x}"][cy="${y}"]`)!
+        .closest<SVGElement>('.aa__zona')!;
+      expect(destello.style.animationDelay).toBe(zona.style.animationDelay);
+    }
+  });
 
   it("its own loops on SVGs move with transform, Angie's aside: loose scale and rotate never composite", async () => {
     const { host } = await abrir();

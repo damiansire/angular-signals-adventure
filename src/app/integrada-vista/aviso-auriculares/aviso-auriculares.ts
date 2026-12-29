@@ -99,8 +99,6 @@ export interface EstrellaDelAlba {
   readonly x: number;
   readonly y: number;
   readonly r: number;
-  /** Desfase del titileo, en segundos: todas a la vez se leían como un cartel encendiéndose. */
-  readonly retraso: number;
 }
 
 /**
@@ -109,11 +107,55 @@ export interface EstrellaDelAlba {
  */
 export function estrellasDelAlba(semilla: number, cantidad: number): EstrellaDelAlba[] {
   const r = azar(semilla);
-  return Array.from({ length: cantidad }, () => ({
-    x: Math.round(r() * 1920),
-    y: Math.round(r() * r() * 600),
-    r: +(1 + r() * 2.2).toFixed(1),
-    retraso: +(r() * 4).toFixed(2),
+  return Array.from({ length: cantidad }, () => {
+    const estrella = {
+      x: Math.round(r() * 1920),
+      y: Math.round(r() * r() * 600),
+      r: +(1 + r() * 2.2).toFixed(1),
+    };
+    // Each star used to draw its phase here: without this one, all the others would change place.
+    r();
+    return estrella;
+  });
+}
+
+const ESTRELLAS_POR_ZONA = 5;
+
+/** The sky cut in half again and again, across its longer side, until few stars are left in each part. */
+function vecindarios(estrellas: readonly EstrellaDelAlba[]): (readonly EstrellaDelAlba[])[] {
+  if (estrellas.length <= ESTRELLAS_POR_ZONA) return estrellas.length ? [estrellas] : [];
+  const largo = (eje: 'x' | 'y') => {
+    const lugares = estrellas.map((e) => e[eje]);
+    return Math.max(...lugares) - Math.min(...lugares);
+  };
+  const eje = largo('x') >= largo('y') ? 'x' : 'y';
+  const enOrden = [...estrellas].sort((a, b) => a[eje] - b[eje]);
+  const medio = Math.ceil(enOrden.length / 2);
+  return [...vecindarios(enOrden.slice(0, medio)), ...vecindarios(enOrden.slice(medio))];
+}
+
+/** The stars that twinkle together. */
+export interface ZonaDelTitileo {
+  /** Phase of its twinkle, in seconds. */
+  readonly retraso: number;
+  readonly estrellas: readonly EstrellaDelAlba[];
+}
+
+/** How long `aa-titila` lasts, in seconds. */
+export const TITILEO_S = 4;
+/** The golden ratio: the turns of any few in a row are spread over the whole cycle. */
+const REPARTO = 0.618;
+
+/**
+ * One loop for each neighbourhood: with one for each star, 70 were restyled on every frame. Neighbours,
+ * because each part is a layer: stars from all over the sky would make it the size of the screen, and
+ * parts that overlap cost as much as before. The parts next to each other are far apart in the cycle,
+ * or half of the night would get brighter and darker at once.
+ */
+export function zonasDelTitileo(estrellas: readonly EstrellaDelAlba[]): ZonaDelTitileo[] {
+  return vecindarios(estrellas).map((vecinas, i) => ({
+    retraso: +(((i * REPARTO) % 1) * TITILEO_S).toFixed(2),
+    estrellas: vecinas,
   }));
 }
 

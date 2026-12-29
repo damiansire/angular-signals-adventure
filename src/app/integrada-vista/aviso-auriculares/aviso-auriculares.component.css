@@ -335,7 +335,7 @@
   opacity: 0;
 }
 
-.aa__estrella {
+.aa__zona {
   fill: #fff8ec;
   animation: aa-titila 4s ease-in-out infinite;
 }
@@ -1318,7 +1318,7 @@
 
 /* Sin movimiento: el aviso sigue ahí entero, sin bucles ni caída, y lo que dice ya está escrito. */
 @media (prefers-reduced-motion: reduce) {
-  .aa__estrella,
+  .aa__zona,
   .aa__destello-estrella,
   .aa__fugaz,
   .aa__aurora,
