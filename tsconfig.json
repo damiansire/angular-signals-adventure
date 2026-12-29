@@ -25,6 +25,10 @@
     "enableI18nLegacyMessageIdFormat": false,
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true,
-    "strictTemplates": true
+    "strictTemplates": true,
+    /* An unused import, a dead `@let` or a signal nobody calls stops the build, not just the log. */
+    "extendedDiagnostics": {
+      "defaultCategory": "error"
+    }
   }
 }
