@@ -191,7 +191,21 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       vuelven a flotar al volver. Con spec.
 - [ ] Toda animación infinita sobre algo en opacidad 0 queda pausada. Verificar
       con `getComputedStyle(el).animationPlayState`, no leyendo la regla: un
-      shorthand `animation` más específico resetea el play-state y le gana.
+      shorthand `animation` más específico resetea el play-state y le gana. Defecto resuelto
+      (2026-12-29): con la colina ida, las 70 estrellas de su noche y las letras del título seguían
+      titilando toda la visita. Con spec.
+- [ ] (2026-12-29) La colina espera fuera del layout (`ini--sin-armar`) mientras el menú está a la
+      vista, y se arma de a una pieza recién al elegir la aventura; quien retoma o va a la música no la
+      arma nunca, aunque se quede leyendo. Una pieza nueva de la colina nace con esa clase. Mirar la
+      caída con la CPU a 4x: la piedra tiene que estar en su lugar. Con spec.
+- [ ] (2026-12-29) Lo que arranca con la pausa del fondo puesta queda en su primer cuadro, no a mitad de
+      camino. Defecto resuelto: con la pausa guardada de otra visita, el cursor de «Haz click» llegaba
+      con un anillo rosa fijo al lado. Mirar la colina con `signals-pausa` en `1`. Con spec.
+- [ ] (2026-12-29) En un SVG, lo que se mueve en loop va con `transform`, nunca con `scale`, `rotate` o
+      `translate` sueltos: Chromium no los compone ahí y cada uno despierta la página en cada cuadro.
+      Juntos, en el orden translate, rotate, scale, y solo en un elemento sin atributo `transform`
+      propio, que el de CSS lo pisa. Con spec para lo propio del aviso y de la colina; los loops de
+      Angie (`mascota-viva`) no los mira.
 - [ ] `prefers-reduced-motion` se prueba cambiándolo EN VIVO, no solo al cargar:
       el CSS reacciona solo, el SMIL y los canvas no.
 - [ ] (2026-11-12) El bloque de `prefers-reduced-motion` nombra también las reglas más
