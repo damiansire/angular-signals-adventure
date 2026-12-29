@@ -199,14 +199,12 @@
       }
     </svg>
     <svg #cielo class="aa__estrellas" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMin slice">
-      @for (e of estrellas; track $index) {
-        <circle
-          class="aa__estrella"
-          [attr.cx]="e.x"
-          [attr.cy]="e.y"
-          [attr.r]="e.r"
-          [style.animation-delay.s]="-e.retraso"
-        />
+      @for (z of zonas; track $index) {
+        <g class="aa__zona" [style.animation-delay.s]="-z.retraso">
+          @for (e of z.estrellas; track $index) {
+            <circle [attr.cx]="e.x" [attr.cy]="e.y" [attr.r]="e.r" />
+          }
+        </g>
       }
       <!-- Las más grandes brillan en cruz, como en un dibujo animado: los puntos solos eran un cielo de
            planetario. -->

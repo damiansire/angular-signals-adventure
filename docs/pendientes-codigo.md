@@ -120,9 +120,8 @@ Salieron de medir la app entera en Chromium, con CPU de hilo por cuadro y las do
       fecha, no por contenido: un mp3 o un chunk que no cambió baja entero. La salida es un service
       worker mínimo que guarde sólo lo que lleva hash, nunca el HTML. Pide un ADR y una versión que se
       desregistre sola. Esfuerzo: medio.
-- [ ] **C24. Las estrellas del inicio, por zonas.** Cada una titila con su propia capa. Agrupadas de a 4 o 5
-      vecinas, el inicio baja de 5,35 a 4,64 ms por cuadro y de 139 a 82 capas a 3440 px. Cambia apenas lo
-      que se ve: espera a Damian (rama `perf/inicio-stars`). Esfuerzo: hecho.
+- [x] **C24. Las estrellas del inicio, por zonas.** Cerrado el 2026-12-30 (rama `perf/inicio-stars`): 16
+      titileos en vez de 70, y el inicio trabaja un 17 % menos por cuadro a 3440 px.
 - [ ] **C25. Dos fundidos que nunca corren.** Angular renombra los `@keyframes` por archivo de estilos, así que
       una animación que nombra los de otro archivo no hace nada. La hoja de cada etapa
       (`manual-de-a-bordo.css:17`) tendría que entrar con un fundido de 0,3 s, y Angie

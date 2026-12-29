@@ -56,6 +56,7 @@ import {
   estrellasDelAlba,
   estrellasQueSeEncienden,
   letrasDelDicho,
+  zonasDelTitileo,
   planDeLaPrueba,
   tocarPrueba,
   type CuadroDeLaCaida,
@@ -218,9 +219,12 @@ export class AvisoAuricularesComponent {
   /** El lado que está sonando en la prueba: enciende esa copa. */
   protected readonly suena = signal<Lado | null>(null);
   protected readonly estrellas = estrellasDelAlba(11, 70);
+  protected readonly zonas = zonasDelTitileo(this.estrellas);
   protected readonly radioDeLaLuz = RADIO_DE_LA_LUZ;
   /** The biggest ones, away from the top strip: the skip-link shows up there. */
-  protected readonly destellos = this.estrellas.filter((e) => e.r >= 3 && e.y >= 110);
+  protected readonly destellos = this.estrellas
+    .filter((e) => e.r >= 3 && e.y >= 110)
+    .map((e) => ({ ...e, retraso: this.zonas.find((z) => z.estrellas.includes(e))!.retraso }));
   protected readonly dicho = DICHO;
   /** The start menu, and the item the cursor is on: the pointer and the arrows move it. */
   protected readonly items = computed(() => itemsDelMenu(this.retoma(), this.confirmandoBorrado()));
