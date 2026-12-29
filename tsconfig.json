@@ -26,6 +26,9 @@
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true,
     "strictTemplates": true,
+    /* Stops the build on a typo in an output of two words: `(empezarDeCer)` compiled and never fired.
+       One in lower case, `(lissto)`, still does: it could be an event of the DOM. */
+    "strictUnclaimedEventNames": true,
     /* An unused import, a dead `@let` or a signal nobody calls stops the build, not just the log. */
     "extendedDiagnostics": {
       "defaultCategory": "error"
