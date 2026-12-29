@@ -126,6 +126,11 @@ export function angieEnLuz(angie: HTMLElement, abrazada: boolean): AngieEnLuz {
 
   const opacidad = (el: SVGElement | null, v: number): void =>
     el?.style.setProperty('opacity', v.toFixed(3));
+  // What only exists while she is light is out of the tree the rest of the time (her CSS).
+  const luz = (el: SVGElement | null, v: number): void => {
+    opacidad(el, v);
+    el?.style.setProperty('display', v > 0 ? 'inline' : 'none');
+  };
 
   return {
     lampara,
@@ -134,11 +139,12 @@ export function angieEnLuz(angie: HTMLElement, abrazada: boolean): AngieEnLuz {
       mascota.style.transformOrigin = '50% 70%';
       mascota.style.transform = `translateY(${(-c.levita).toFixed(1)}px) scaleY(${c.estira.toFixed(3)})`;
       for (const e of extremidades) opacidad(e, c.extremidades);
-      opacidad(aristas, c.aristas);
-      opacidad(cristal, c.cristal);
-      opacidad(resplandor, c.resplandor);
+      luz(aristas, c.aristas);
+      // Drawn inside the gem, it is gone when the gem is.
+      luz(cristal, c.gema > 0 ? c.cristal : 0);
+      luz(resplandor, c.resplandor);
       // The sparkles twinkle: a slow beat on top of the glow.
-      opacidad(chispasDeLuz, c.resplandor * (0.75 + 0.25 * Math.sin(t * 40)));
+      luz(chispasDeLuz, c.resplandor * (0.75 + 0.25 * Math.sin(t * 40)));
       rayos?.setAttribute('transform', `rotate(${(t * 40).toFixed(1)} 565 500)`);
       opacidad(rayos, c.rayos);
       // The plate's dark edges pale with the crystal: dark, they framed the face like a mask.
@@ -157,7 +163,7 @@ export function angieEnLuz(angie: HTMLElement, abrazada: boolean): AngieEnLuz {
     },
     limpiar() {
       for (const el of tocados) {
-        for (const p of ['opacity', 'transform', 'transform-origin', 'transition']) {
+        for (const p of ['display', 'opacity', 'transform', 'transform-origin', 'transition']) {
           el.style.removeProperty(p);
         }
       }
