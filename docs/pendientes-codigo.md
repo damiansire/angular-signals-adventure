@@ -132,6 +132,12 @@ Salieron de medir la app entera en Chromium, con CPU de hilo por cuadro y las do
       `translate` sueltos sobre SVG, que Chromium nunca pasa al compositor. Los de Angie ya están
       escritos con `transform` (rama `perf/angie-on-the-compositor`): medirlos con las naves ya en
       `master`. Esfuerzo: chico.
+- [ ] **C27. Una página vacía si falta el archivo del inicio.** Si la versión publicada pide un archivo de la
+      aventura que no está, la app recarga una vez y queda el fondo azul, sin texto ni botón; desde la
+      música o el carrito se pierde además la pantalla que había. Con un deploy normal no pasa, porque el
+      HTML nuevo pide archivos que existen. Visto sacando ese archivo de la app compilada, el 2026-12-29.
+      Cambio: un aviso fijo con «Recargar» cuando no se pudo dibujar ninguna pantalla
+      (`abrirEnLaVersionNueva`, en `src/app/app.config.ts`). Esfuerzo: chico.
 
 ## Revisado y descartado
 
