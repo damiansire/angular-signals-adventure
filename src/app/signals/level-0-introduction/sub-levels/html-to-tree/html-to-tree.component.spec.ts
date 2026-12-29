@@ -28,8 +28,10 @@ describe('HtmlToTreeComponent', () => {
   /** "Leer": la portada se va con una animación corta y recién después aparece la demo. */
   const leer = async () => {
     click('.pm-leer');
-    await new Promise((listo) => setTimeout(listo, 450));
-    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(el.querySelector('.pm-portada')).toBeNull();
+    }, 5000);
   };
 
   beforeEach(async () => {
@@ -252,8 +254,10 @@ describe('HtmlToTreeComponent en el libro', () => {
     const el = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
     (el.querySelector('.pm-leer') as HTMLButtonElement).click();
-    await new Promise((listo) => setTimeout(listo, 450));
-    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(el.querySelector('.pm-portada')).toBeNull();
+    }, 5000);
     expect(el.querySelector('.pm-atras')?.textContent).toContain('Bitácora');
     expect(el.querySelector('.pm-seguir')).toBeNull();
 
@@ -284,7 +288,7 @@ describe('HtmlToTreeComponent en el libro', () => {
     seguir.click();
     expect(despegar).toHaveBeenCalledTimes(1);
     await fixture.whenStable();
-    await new Promise((listo) => setTimeout(listo, 1700));
+    await vi.waitFor(() => expect(pasar).toHaveBeenCalled(), 5000);
     expect(pasar).toHaveBeenCalledTimes(1);
     expect(pasar).toHaveBeenCalledWith(1);
   });

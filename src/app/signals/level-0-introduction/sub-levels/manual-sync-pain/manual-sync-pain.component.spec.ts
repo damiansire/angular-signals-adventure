@@ -13,8 +13,10 @@ describe('ManualSyncPainComponent', () => {
   /** "Leer": la portada se va con una animación corta y recién después aparece la demo. */
   const leer = async () => {
     click('.pm-leer');
-    await new Promise((listo) => setTimeout(listo, 450));
-    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(el.querySelector('.pm-portada')).toBeNull();
+    }, 5000);
   };
   const etapas = () => [...el.querySelectorAll('.pm-etapa')];
 
