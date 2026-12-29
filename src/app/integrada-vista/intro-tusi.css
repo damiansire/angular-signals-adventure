@@ -39,10 +39,13 @@
 /* The overlay's loops kept running all session at opacity 0, and the orbitals animate
    offset-distance, which does not composite on the GPU: style cost every frame for nobody. */
 .tusi__overlay.gone *,
+.tusi__overlay.gone *::before,
+.tusi__overlay.gone *::after,
 .intro.intro--fuera *,
 .intro.intro--fuera *::before,
 .intro.intro--fuera *::after {
-  animation-play-state: paused;
+  /* Over the `animation` of the night's 70 stars and the title's letters, which is as specific. */
+  animation-play-state: paused !important;
 }
 
 /* barra inferior: el sonido como toggle amable (no advertencia) */

@@ -142,6 +142,26 @@ describe('IntegradaVistaComponent', () => {
       fixture.destroy();
     });
 
+    it('already entered, its loops stand still under the prologue, the halos too', async () => {
+      const fixture = await montar();
+      const colina = fixture.nativeElement.querySelector('.tusi__overlay') as HTMLElement;
+      for (const pieza of colina.children) pieza.classList.remove('ini--sin-armar');
+      // The hill's own: Angie stills hers by herself.
+      const loops = (): string[] =>
+        colina
+          .getAnimations({ subtree: true })
+          .filter((a): a is CSSAnimation => a instanceof CSSAnimation && a.playState === 'running')
+          .map((a) => a.animationName.replace(/^.*_/, ''))
+          .filter((nombre) => nombre.startsWith('ini-'));
+      // As she leaves it: with the title in and the night's stars twinkling.
+      colina.classList.add('ini--revelada', 'ini--noche');
+      expect(loops()).toEqual(expect.arrayContaining(['ini-halo', 'ini-idea', 'ini-titila']));
+
+      colina.classList.add('gone');
+      expect(loops()).toEqual([]);
+      fixture.destroy();
+    });
+
     it('gone, it is not put together on every frame, but only once it has faded', async () => {
       const fixture = await montar();
       const colina = fixture.nativeElement.querySelector('.tusi__overlay') as HTMLElement;
