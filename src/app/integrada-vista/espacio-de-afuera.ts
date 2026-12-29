@@ -67,7 +67,11 @@ export interface EstrellaDeAfuera {
   readonly cy: number;
   readonly r: number;
   readonly fill: string;
-  readonly opacity: number;
+  /**
+   * On the fill and not on the whole star: `opacity` gives each one a layer of its own to mix, and
+   * with hundreds of them that is what a frame of the sky costs. On a plain fill they look the same.
+   */
+  readonly 'fill-opacity': number;
   /** Which of the three twinkling groups it belongs to. */
   readonly grupo: number;
 }
@@ -79,7 +83,7 @@ export function estrellasDeAfuera(): readonly EstrellaDeAfuera[] {
     cy: Math.round((-300 + azar(i + 900) * 1500) * 100) / 100,
     r: Math.round((0.6 + azar(i + 1800) * 1.4) * 100) / 100,
     fill: azar(i + 2700) > 0.8 ? '#ffe2b8' : '#d6dcf4',
-    opacity: Math.round((0.35 + azar(i + 3600) * 0.6) * 100) / 100,
+    'fill-opacity': Math.round((0.35 + azar(i + 3600) * 0.6) * 100) / 100,
     grupo: i % 3,
   }));
 }

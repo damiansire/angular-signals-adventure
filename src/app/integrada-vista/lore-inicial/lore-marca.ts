@@ -4,7 +4,7 @@
  * found (Damian, 2026-12-20).
  */
 import { azar } from '../../libs/azar';
-import { el } from '../../libs/svg';
+import { el, fijar } from '../../libs/svg';
 import { TINTA } from '../../components-draw/tripulacion/nave-del-prologo';
 import { clamp01, tramo, sale, type Punto } from './lore-escena';
 
@@ -113,37 +113,35 @@ export function pintarMarca(m: Marca, casa: number, tacha: number): void {
   const { r } = m;
   m.lineas.forEach((l, k) => {
     const u = sale(tramo(casa, (k % 3) * 0.28, (k % 3) * 0.28 + 0.44));
-    l.setAttribute('stroke-dashoffset', String(r2(1 - u)));
-    l.setAttribute('opacity', u > 0 ? String(r2(1 - 0.25 * tacha)) : '0');
+    fijar(l, { 'stroke-dashoffset': r2(1 - u), opacity: u > 0 ? r2(1 - 0.25 * tacha) : 0 });
   });
   const golpe1 = tramo(tacha, 0, 0.34);
   const golpe2 = tramo(tacha, 0.42, 0.76);
-  m.calor.setAttribute('opacity', String(r2(0.55 * casa * (1 - golpe1))));
+  fijar(m.calor, { opacity: r2(0.55 * casa * (1 - golpe1)) });
   // The second stroke is the one that breaks it: the halves part and tilt.
   const rota = sale(tramo(tacha, 0.58, 1));
   m.mitades.forEach((mitad, k) => {
     const s = k === 0 ? -1 : 1;
-    mitad.setAttribute(
-      'transform',
-      `translate(${r2(s * rota * r * 0.07)} ${r2(rota * r * (k ? 0.07 : 0.02))}) rotate(${r2(s * rota * 5)})`,
-    );
+    fijar(mitad, {
+      transform: `translate(${r2(s * rota * r * 0.07)} ${r2(rota * r * (k ? 0.07 : 0.02))}) rotate(${r2(s * rota * 5)})`,
+    });
   });
   const a = r * 0.78;
-  m.tachas[0].setAttribute(
-    'd',
-    brochazo({ x: -a, y: -a * 0.86 }, { x: a * 0.96, y: a * 0.94 }, r * 0.2, sale(golpe1), 31),
-  );
-  m.tachas[1].setAttribute(
-    'd',
-    brochazo({ x: a, y: -a * 0.94 }, { x: -a * 0.94, y: a }, r * 0.2, sale(golpe2), 77),
-  );
+  fijar(m.tachas[0], {
+    d: brochazo({ x: -a, y: -a * 0.86 }, { x: a * 0.96, y: a * 0.94 }, r * 0.2, sale(golpe1), 31),
+  });
+  fijar(m.tachas[1], {
+    d: brochazo({ x: a, y: -a * 0.94 }, { x: -a * 0.94, y: a }, r * 0.2, sale(golpe2), 77),
+  });
   // Chalk dust knocked off by each stroke, falling.
   m.polvo.forEach((p, k) => {
     const u = tramo(tacha, k % 2 ? 0.5 : 0.1, k % 2 ? 1 : 0.62);
     const giro = azar(k + 5300) * Math.PI * 2;
     const lejos = r * (0.3 + azar(k + 5400) * 0.75) * sale(u);
-    p.setAttribute('cx', String(r2(Math.cos(giro) * lejos)));
-    p.setAttribute('cy', String(r2(Math.sin(giro) * lejos * 0.7 + u * u * r * 0.4)));
-    p.setAttribute('opacity', String(r2(u > 0 && u < 1 ? 1 - u : 0)));
+    fijar(p, {
+      cx: r2(Math.cos(giro) * lejos),
+      cy: r2(Math.sin(giro) * lejos * 0.7 + u * u * r * 0.4),
+      opacity: r2(u > 0 && u < 1 ? 1 - u : 0),
+    });
   });
 }

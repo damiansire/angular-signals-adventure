@@ -1,4 +1,4 @@
-import { el } from '../../libs/svg';
+import { el, fijar } from '../../libs/svg';
 import { sonido } from '../../libs/sonido';
 import { palabrasDeLinea } from '../../libs/guion';
 import { VOCES_GRABADAS } from '../voces-grabadas';
@@ -139,9 +139,6 @@ export interface Lore {
   dispose(): void;
 }
 
-const fijar = (n: Element, attrs: Readonly<Record<string, string | number>>): void => {
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-};
 const matriz = (m: Matriz): string => `matrix(${m.s} 0 0 ${m.s} ${m.tx} ${m.ty})`;
 
 /** Keys that scroll the journey behind: while the film is on, they are its own. */
@@ -662,7 +659,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     if (ver.edificio > 0) pintarEdificio(tt);
     if (ver.planeta) {
       pintarPlaneta(tt, c.s);
-      const luces = planeta.ciudades[0]?.punto.parentElement;
+      const luces = planeta.ciudades[0]?.punto.parentNode as SVGGElement | undefined;
       if (luces) fijar(luces, { opacity: r2(ver.ciudades) });
     }
     // The match cut: a blink of black, and the same shot is empty.
