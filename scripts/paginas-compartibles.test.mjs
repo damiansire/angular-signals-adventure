@@ -109,11 +109,11 @@ const STATS = {
 };
 
 test('the first screen brings what it imports, but not what main has or what it asks for later', () => {
-  assert.deepEqual(archivosDe(STATS, 'src/pantalla.ts'), ['pantalla.js', 'angie.js', 'gema.js']);
+  assert.deepEqual(archivosDe(STATS, ['src/pantalla.ts']), ['pantalla.js', 'angie.js', 'gema.js']);
 });
 
 test('a first screen that is not in the build fails instead of shipping without it', () => {
-  assert.throws(() => archivosDe(STATS, 'src/otra.ts'), /src\/otra\.ts/);
+  assert.throws(() => archivosDe(STATS, ['src/pantalla.ts', 'src/otra.ts']), /src\/otra\.ts/);
 });
 
 const precargadas = (html) =>
@@ -144,10 +144,20 @@ test('a second run over the same build leaves it as the first one', () => {
   assert.deepEqual(escribir(primera.index), primera);
 });
 
-test('every page with a card says what its first screen is, and the file exists', () => {
+test('two sources that share a file ask for it once', () => {
+  assert.deepEqual(archivosDe(STATS, ['src/pantalla.ts', 'src/pantalla.ts']), [
+    'pantalla.js',
+    'angie.js',
+    'gema.js',
+  ]);
+});
+
+test('every page with a card says what its first screen is, and the files exist', () => {
   for (const ruta of ['index', ...Object.keys(PAGINAS), ...Object.keys(PAGINAS_EN)]) {
-    const fuente = PRIMERA_PANTALLA[ruta];
-    assert.ok(fuente && existsSync(new URL(`../${fuente}`, import.meta.url)), ruta);
+    assert.ok(PRIMERA_PANTALLA[ruta]?.length, ruta);
+    for (const fuente of PRIMERA_PANTALLA[ruta]) {
+      assert.ok(existsSync(new URL(`../${fuente}`, import.meta.url)), fuente);
+    }
   }
 });
 
