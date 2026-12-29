@@ -5,6 +5,7 @@ import {
   ErrorHandler,
   inject,
   provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
 import {
@@ -45,21 +46,18 @@ function contarVisitas(): void {
 }
 
 /**
- * A chunk of a version that is no longer published reloads the page (`libs/version-nueva`). Outside
- * the router it can fail in two places: a promise nobody waits for (`void this.viajar()`) reaches the
- * window, and one the app catches reaches the `ErrorHandler`.
+ * A chunk of a version that is no longer published reloads the page (`libs/version-nueva`). Every
+ * error ends here: the ones the app catches and, through `provideBrowserGlobalErrorListeners`, the
+ * ones that reach the window, like a promise nobody waits for (`void this.viajar()`).
  */
 class ErrorConVersionNueva extends ErrorHandler {
-  override handleError(error: unknown): void {
-    if (!recargarSiEsOtraVersion(error, window)) super.handleError(error);
-  }
-}
+  private readonly ventana = inject(DOCUMENT).defaultView;
 
-function recargarConVersionNueva(): void {
-  const ventana = inject(DOCUMENT).defaultView;
-  ventana?.addEventListener('unhandledrejection', (e) => {
-    if (recargarSiEsOtraVersion(e.reason, ventana)) e.preventDefault();
-  });
+  override handleError(error: unknown): void {
+    // A measurement left for the next frame, not a failure: the browser reports it only to the window.
+    if (error instanceof Error && error.message.includes('ResizeObserver loop')) return;
+    if (!this.ventana || !recargarSiEsOtraVersion(error, this.ventana)) super.handleError(error);
+  }
 }
 
 /**
@@ -82,9 +80,9 @@ function abrirEnLaVersionNueva({ error, url }: NavigationError): RedirectCommand
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
+    provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withNavigationErrorHandler(abrirEnLaVersionNueva)),
     provideAppInitializer(contarVisitas),
-    provideAppInitializer(recargarConVersionNueva),
     { provide: ErrorHandler, useClass: ErrorConVersionNueva },
   ],
 };
