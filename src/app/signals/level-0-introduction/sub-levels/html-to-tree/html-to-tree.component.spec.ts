@@ -247,6 +247,25 @@ describe('HtmlToTreeComponent en el libro', () => {
     fixture.detectChanges();
     const seguir = el.querySelector('.pm-seguir') as HTMLButtonElement;
     expect(seguir.textContent).toContain('Siguiente página');
+    // It beats until it is pressed: only with what does not repaint the page on every frame.
+    const mueven = seguir
+      .getAnimations({ subtree: true })
+      .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k)));
+    expect(mueven).toContain('transform');
+    expect(mueven).not.toContain('boxShadow');
+    // Its halo sticks out 18px on every side, also where the sheet tops what it holds at 100%
+    // (`angosto.css`): topped, it was cut on a phone and drawn over the button.
+    const tope = document.head.appendChild(document.createElement('style'));
+    tope.textContent = '.card--dissolve.subhost :where(*) { max-width: 100%; }';
+    el.classList.add('card--dissolve', 'subhost');
+    seguir.getAnimations().forEach((a) => a.finish());
+    const boton = seguir.getBoundingClientRect();
+    const halo = seguir.querySelector('.pm-seguir-halo')!.getBoundingClientRect();
+    tope.remove();
+    expect(boton.left - halo.left).toBeCloseTo(18, 0);
+    expect(halo.right - boton.right).toBeCloseTo(18, 0);
+    expect(boton.top - halo.top).toBeCloseTo(18, 0);
+    expect(halo.bottom - boton.bottom).toBeCloseTo(18, 0);
     seguir.click();
     seguir.click();
     expect(despegar).toHaveBeenCalledTimes(1);
