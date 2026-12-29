@@ -96,9 +96,15 @@ node scripts/voces.mjs --indice                                   # con el tempo
 
 `sonido().precargar()` baja los mp3 antes de que hagan falta (si el sonido está apagado, recién
 cuando lo prenden): el prólogo y cada cinemática al montarse, el viaje al llegar a una hoja y la
-colina mientras suena la radio. Las del viaje son un centenar y se piden todas juntas, así que van
-con prioridad baja y hasta un minuto de espera, detrás de la línea que está por sonar y del código de la hoja
-(2026-12-29): con los 15 s de las demás, por debajo de 1 Mbps casi todas se daban por perdidas.
+colina mientras suena la radio.
+
+Las hojas del viaje piden las voces de la página que se lee y, detrás y con prioridad baja, las de la
+que sigue (2026-12-29); las de la primera página de una etapa, con la última de la anterior. Antes se
+pedía el centenar junto: a 1,6 Mbps el tema del arco llegaba a los 16 s del toque, contra 5,8 ahora, y
+por debajo de 1 Mbps, con el límite de 15 s que tenían, casi todas se daban por perdidas. Al abrir cada página se sueltan todas las demás (`sonido().conservar()`),
+también las del prólogo y las cinemáticas: decodificadas, las 351 ocupan más de 200 MB. Una que se
+suelta y hace falta otra vez sale de la caché del navegador. Una descarga que falla se vuelve a pedir
+cuando la pide su línea o su página.
 
 - **Prólogo, cinemáticas y colina:** `sonido().hablar(quien, texto, ventana, archivo)` usa la
   grabación si ya está lista y entra en la ventana; si no, los blips de ese personaje. El reloj

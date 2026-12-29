@@ -193,6 +193,11 @@ export interface Sonido {
    */
   precargar(grabadas: readonly string[], sinApuro?: boolean): void;
   /**
+   * Lets go of every recording but these, decoded or on its way: a scene keeps what it is about to
+   * say. One that is sounding ends as it was.
+   */
+  conservar(grabadas: readonly string[]): void;
+  /**
    * Toca solo una grabación, sin ventana ni blips: para una línea que queda en pantalla hasta que
    * quien mira sigue (las hojas del viaje). Corta la grabación que estaba sonando, y con `null` solo
    * corta. Si todavía está bajando, suena cuando llegue, salvo que antes se pida otra o callar.
@@ -321,41 +326,50 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
 
   /** Las grabaciones pedidas, en tres tiempos: pedida (y si va sin apuro), bajada (bytes) y lista para sonar. */
   const pedidas = new Map<string, boolean>();
-  const bajadas = new Map<string, Promise<ArrayBuffer | null>>();
+  const bajadas = new Map<string, Promise<ArrayBuffer>>();
   const listas = new Map<string, AudioBuffer>();
   const decodificando = new Set<string>();
   const grabacionesSonando = new Set<AudioBufferSourceNode>();
   /** La de `decirGrabada` que se pidió antes de estar lista: suena al llegar. */
   let enEspera: string | null = null;
 
+  function olvidar(ruta: string): void {
+    pedidas.delete(ruta);
+    bajadas.delete(ruta);
+    decodificando.delete(ruta);
+    listas.delete(ruta);
+    if (enEspera === ruta) enEspera = null;
+  }
+
   /**
    * Baja lo pedido y, si ya hay contexto, lo decodifica. Cada ruta se baja y se decodifica una
-   * sola vez: `decodeAudioData` se queda con los bytes. Una que falla queda en blips, sin reintento.
+   * sola vez: `decodeAudioData` se queda con los bytes. One that fails is forgotten, also as asked for:
+   * the next scene or line that needs it tries again, but not every touch, which comes through here.
    */
   function cargar(): void {
     if (roto || !encendido) return;
     for (const [ruta, sinApuro] of pedidas) {
+      const bajada = bajadas.get(ruta) ?? traer(ruta, sinApuro);
+      // Let go meanwhile, or asked for again: what comes of this download is not anybody's.
+      const sigue = (): boolean => bajadas.get(ruta) === bajada;
       if (!bajadas.has(ruta)) {
-        bajadas.set(
-          ruta,
-          traer(ruta, sinApuro).catch(() => null),
-        );
+        bajadas.set(ruta, bajada);
+        bajada.catch(() => sigue() && olvidar(ruta));
       }
       if (!ctx || listas.has(ruta) || decodificando.has(ruta)) continue;
       decodificando.add(ruta);
       const contexto = ctx;
-      void bajadas
-        .get(ruta)!
-        .then((bytes) => (bytes ? contexto.decodeAudioData(bytes) : null))
+      bajada
+        .then((bytes) => contexto.decodeAudioData(bytes))
         .then((buffer) => {
-          if (!buffer || ctx !== contexto) return;
+          if (ctx !== contexto || !sigue()) return;
           listas.set(ruta, buffer);
           if (enEspera === ruta && listo()) {
             enEspera = null;
             aSalvo(() => reproducir(buffer));
           }
         })
-        .catch(() => undefined);
+        .catch(() => sigue() && olvidar(ruta));
     }
   }
 
@@ -574,6 +588,10 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
     precargar(grabadas, sinApuro = false) {
       for (const ruta of grabadas) pedidas.set(ruta, sinApuro && (pedidas.get(ruta) ?? true));
       cargar();
+    },
+    conservar(grabadas) {
+      const quedan = new Set(grabadas);
+      for (const ruta of pedidas.keys()) if (!quedan.has(ruta)) olvidar(ruta);
     },
     decirGrabada(grabada) {
       cortarGrabaciones();
