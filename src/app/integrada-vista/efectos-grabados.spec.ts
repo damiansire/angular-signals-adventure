@@ -1,6 +1,13 @@
 import { sonido } from '../libs/sonido';
 import { EFECTOS_GRABADOS } from './efectos-grabados-indice';
-import { bufferDeEfecto, cuantoSuena, EFECTOS_SOSTENIDOS, tocarEfecto } from './efectos-grabados';
+import {
+  bufferDeEfecto,
+  cuantoSuena,
+  EFECTOS_SOSTENIDOS,
+  precargarEfectos,
+  precargarLosDeLaEscena,
+  tocarEfecto,
+} from './efectos-grabados';
 
 describe('efectos grabados', () => {
   it('every effect points to a cut of its own, at a sensible volume', () => {
@@ -21,6 +28,38 @@ describe('efectos grabados', () => {
     }
     // A short one-shot keeps its whole recording unless the scene asks otherwise.
     expect(cuantoSuena('pop')).toBeNull();
+  });
+
+  it('the whole batch gives way to what the scene needs now, and has time to wait its turn', async () => {
+    const abrir = () => {
+      const ctx = new OfflineAudioContext(1, 128, 44100);
+      return { ctx: ctx as unknown as AudioContext, salida: ctx.destination };
+    };
+    const pedir = vi.spyOn(window, 'fetch').mockResolvedValue(new Response(null, { status: 404 }));
+    try {
+      // The specs share the page: what has just failed for another one does not count here.
+      precargarEfectos(abrir());
+      await new Promise((r) => setTimeout(r));
+      pedir.mockClear();
+
+      const salida = abrir();
+      const limite = vi.spyOn(AbortSignal, 'timeout');
+      tocarEfecto('pop', {}, salida);
+      precargarLosDeLaEscena(['pop', 'bala'], salida);
+      const sueltos = pedir.mock.calls.slice();
+      expect(sueltos.map(([, pedido]) => pedido?.priority)).toEqual([undefined, undefined]);
+
+      precargarEfectos(salida);
+      const tanda = pedir.mock.calls.slice(sueltos.length);
+      expect(tanda.length, 'what was already asked for is not asked twice').toBe(
+        Object.keys(EFECTOS_GRABADOS).length - 2,
+      );
+      expect(new Set(tanda.map(([, pedido]) => pedido?.priority))).toEqual(new Set(['low']));
+      const [[elSuelto], , ...losDeLaTanda] = limite.mock.calls;
+      for (const [ms] of losDeLaTanda) expect(ms).toBeGreaterThan(elSuelto);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('with no sound, a scene keeps its synthesized effect', () => {

@@ -802,6 +802,21 @@ describe('IntegradaVistaComponent', () => {
       fixture.destroy();
     });
 
+    it('the voices of the journey go behind the line that is about to sound', async () => {
+      const fixture = await montar();
+      const decir = vi.spyOn(sonido(), 'decirGrabada');
+      const precargar = vi.spyOn(sonido(), 'precargar');
+      await abrirEtapa(fixture, 4);
+
+      expect(decir).toHaveBeenCalledWith(expect.stringContaining('voces/viaje/'));
+      const tanda = precargar.mock.calls.findIndex(([rutas]) => rutas[0]?.includes('voces/viaje/'));
+      expect(precargar.mock.calls[tanda][1], 'without hurry').toBe(true);
+      expect(decir.mock.invocationCallOrder[0]).toBeLessThan(
+        precargar.mock.invocationCallOrder[tanda],
+      );
+      fixture.destroy();
+    });
+
     it('un desafío de la historia (el manual, el árbol) no marca nada en el viaje', async () => {
       const fixture = await montar();
       // Las hojas del prólogo viven adentro del escenario, no en una etapa.

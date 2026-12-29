@@ -1,5 +1,5 @@
 import { isDevMode } from '@angular/core';
-import { sonido, type SalidaDeAudio } from '../libs/sonido';
+import { pedidoSinApuro, sonido, type SalidaDeAudio } from '../libs/sonido';
 import { ESTA_VERSION } from '../libs/esta-version';
 import { EFECTOS_GRABADOS } from './efectos-grabados-indice';
 
@@ -36,16 +36,21 @@ function rutaDe(cual: EfectoGrabado): string {
 const listos = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>();
 const pedidos = new WeakMap<BaseAudioContext, Set<string>>();
 /** When a file last failed: a scene asks every frame, and a broken file must not be fetched each time. */
-const fallas = new Map<string, number>();
+const fallas = new WeakMap<BaseAudioContext, Map<string, number>>();
 const ESPERA_TRAS_FALLA_MS = 10_000;
 
-function pedir(ctx: BaseAudioContext, ruta: string): void {
+function pedir(ctx: BaseAudioContext, ruta: string, sinApuro = false): void {
   let enCurso = pedidos.get(ctx);
   if (!enCurso) pedidos.set(ctx, (enCurso = new Set()));
   if (enCurso.has(ruta)) return;
-  if (Date.now() - (fallas.get(ruta) ?? -Infinity) < ESPERA_TRAS_FALLA_MS) return;
+  let fallo = fallas.get(ctx);
+  if (!fallo) fallas.set(ctx, (fallo = new Map()));
+  if (Date.now() - (fallo.get(ruta) ?? -Infinity) < ESPERA_TRAS_FALLA_MS) return;
   enCurso.add(ruta);
-  fetch(ESTA_VERSION.recursos + ruta, { signal: AbortSignal.timeout(20_000) })
+  fetch(
+    ESTA_VERSION.recursos + ruta,
+    sinApuro ? pedidoSinApuro() : { signal: AbortSignal.timeout(20_000) },
+  )
     .then((r) => {
       if (!r.ok) throw new Error(`${ruta}: ${r.status}`);
       return r.arrayBuffer();
@@ -59,15 +64,27 @@ function pedir(ctx: BaseAudioContext, ruta: string): void {
     // A failed download may be asked again by the next scene.
     .catch(() => {
       enCurso.delete(ruta);
-      fallas.set(ruta, Date.now());
+      fallo.set(ruta, Date.now());
     });
 }
 
-/** Fetches every effect, so each one is ready when its moment comes. With no sound it does nothing. */
+/** Fetches the effects of a scene that is about to start. With no sound it does nothing. */
+export function precargarLosDeLaEscena(
+  cuales: readonly EfectoGrabado[],
+  salida: SalidaDeAudio | null = sonido().salida(),
+): void {
+  if (salida) for (const cual of cuales) pedir(salida.ctx, rutaDe(cual));
+}
+
+/**
+ * Fetches every effect, so each one is ready when its moment comes. With no sound it does nothing.
+ * They are the whole game's, so they give way to what a scene asked for by itself before them. One that
+ * already waits here keeps its place when a scene asks for it: a fetch does not change its priority.
+ */
 export function precargarEfectos(salida: SalidaDeAudio | null = sonido().salida()): void {
   if (!salida) return;
   for (const cual of Object.keys(EFECTOS_GRABADOS) as EfectoGrabado[])
-    pedir(salida.ctx, rutaDe(cual));
+    pedir(salida.ctx, rutaDe(cual), true);
 }
 
 /**

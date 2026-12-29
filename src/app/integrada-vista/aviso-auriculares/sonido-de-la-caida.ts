@@ -9,7 +9,12 @@ import {
   type CuadroDeLaCaida,
   type EscenarioDeLaCaida,
 } from './aviso-auriculares';
-import { bufferDeEfecto, tocarEfecto, volumenDeEfecto } from '../efectos-grabados';
+import {
+  bufferDeEfecto,
+  tocarEfecto,
+  volumenDeEfecto,
+  type EfectoGrabado,
+} from '../efectos-grabados';
 
 /**
  * What Angie's fall sounds like (docs/sonido.md, «La caída de Angie»). The hits and the wind are
@@ -26,6 +31,16 @@ import { bufferDeEfecto, tocarEfecto, volumenDeEfecto } from '../efectos-grabado
 export type GolpeDeLaCaida =
   | { readonly t: number; readonly cual: 'aplasta' | 'salta' | 'luz' | 'choque' }
   | { readonly t: number; readonly cual: 'chispa'; readonly i: number };
+
+/** The recordings of the fall. The wind, the long one, goes last: the others are a few kB each. */
+export const EFECTOS_DE_LA_CAIDA = [
+  'aplasta',
+  'salta',
+  'brillo',
+  'chispa',
+  'aterriza',
+  'viento',
+] as const satisfies readonly EfectoGrabado[];
 
 /** The star's sparkles, one every this many ms while it flies. */
 export const CADA_CHISPA_MS = 260;

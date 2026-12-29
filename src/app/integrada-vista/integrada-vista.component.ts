@@ -994,12 +994,16 @@ export class IntegradaVistaComponent {
     this.lineaDelManual.set(null);
   }
 
-  /** Las voces del viaje se piden todas juntas al abrir la primera hoja: pesan poco y así no esperan. */
+  /**
+   * Las voces del viaje se piden todas juntas al abrir la primera hoja: pesan poco y así no esperan.
+   * They are a hundred, so they go behind the code of the sheet and the line that is about to sound.
+   */
   private precargarVocesDelViaje(): void {
     sonido().precargar(
       Object.values(VOCES_GRABADAS)
         .map((v) => v.archivo)
         .filter((a) => a.startsWith('voces/viaje/')),
+      true,
     );
   }
 
@@ -1243,8 +1247,8 @@ export class IntegradaVistaComponent {
     if (previa !== null && previa !== i && cuerpo) this.darVueltaLaHoja(i > previa, cuerpo);
     if (this.libro().concepto !== undefined) {
       untracked(() => {
-        this.precargarVocesDelViaje();
         this.empezarLaGuia();
+        this.precargarVocesDelViaje();
         // Llegan volando a la página nueva: venían de irse por la derecha.
         if (previa !== null && i > previa) this.tripulacion()?.llegar();
       });

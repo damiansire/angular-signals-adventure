@@ -405,18 +405,43 @@ describe('sonido', () => {
       function conGrabaciones(almacen = almacenEnMemoria()) {
         const ctx = new ContextoFalso();
         const pedidas: string[] = [];
+        const sinApuro: string[] = [];
         const s = crearSonido({
           crearContexto: () => ctx as unknown as AudioContext,
           almacen,
           documento: null,
-          traer: (ruta) => {
+          traer: (ruta, espera) => {
             pedidas.push(ruta);
+            if (espera) sinApuro.push(ruta);
             if (ruta.includes('rota')) return Promise.reject(new Error('404'));
             return Promise.resolve(new ArrayBuffer(2));
           },
         });
-        return { ctx, s, pedidas };
+        return { ctx, s, pedidas, sinApuro };
       }
+
+      it('a batch for later gives way, but not the line of it that is about to sound', () => {
+        const { s, pedidas, sinApuro } = conGrabaciones();
+        s.desbloquear();
+        s.decirGrabada('voces/b.mp3');
+        s.precargar(['voces/a.mp3', 'voces/b.mp3', 'voces/c.mp3'], true);
+        s.precargar(['voces/d.mp3']);
+        expect(pedidas).toEqual(['voces/b.mp3', 'voces/a.mp3', 'voces/c.mp3', 'voces/d.mp3']);
+        expect(sinApuro).toEqual(['voces/a.mp3', 'voces/c.mp3']);
+      });
+
+      it('a voice asked for both ways goes in a hurry, whichever came first', () => {
+        // With the sound off nothing downloads yet: both requests are in when it starts.
+        const { s, pedidas, sinApuro } = conGrabaciones(almacenEnMemoria({ [CLAVE_SONIDO]: '0' }));
+        s.precargar(['voces/a.mp3'], true);
+        s.precargar(['voces/a.mp3']);
+        s.precargar(['voces/b.mp3']);
+        s.precargar(['voces/b.mp3'], true);
+        s.precargar(['voces/c.mp3'], true);
+        s.alternar(true);
+        expect(pedidas).toEqual(['voces/a.mp3', 'voces/b.mp3', 'voces/c.mp3']);
+        expect(sinApuro).toEqual(['voces/c.mp3']);
+      });
 
       it('the music ducks under a recorded voice and comes back when it ends', async () => {
         const { ctx, s } = conGrabaciones();

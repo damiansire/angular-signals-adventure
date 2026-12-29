@@ -1240,7 +1240,6 @@ export class PlanetaComponent {
   }
 
   private tocar(): void {
-    precargarEfectos();
     clearTimeout(this.siguiente);
     this.musica?.apagar(0.8);
     const salida = () => sonido().salidaDeMusica();
@@ -1253,10 +1252,12 @@ export class PlanetaComponent {
         this.temaDelClima.set(LO_FI);
         this.tocar();
       });
+      precargarEfectos();
       return;
     }
     const { ruta, desde, hasta } = tema;
     this.musica = tocarGrabada(salida, { ruta, desde, hasta, volumen: VOLUMEN }, 0.8);
+    precargarEfectos();
     // The weather's goes on for as long as it lasts.
     if (this.suenaElClima()) return;
     this.siguiente = setTimeout(() => this.cambiarTema(1), (hasta - desde) * VUELTAS * 1000);

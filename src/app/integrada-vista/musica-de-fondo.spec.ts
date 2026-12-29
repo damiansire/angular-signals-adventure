@@ -1,5 +1,6 @@
 import {
   CLAVE_EMISORAS,
+  conLoDeEncima,
   crearMusicaDeFondo,
   emisoraGuardada,
   momentoDelArco,
@@ -132,11 +133,90 @@ describe('musica de fondo', () => {
       EMISORAS,
       guardado,
       g.tocar,
-      (_s, ruta) => pedidas.push(ruta),
+      async (_s, ruta) => void pedidas.push(ruta),
     );
     musica.precargar('colina');
     expect(pedidas).toEqual(['musica/colina-c.mp3']);
     expect(g.sonando).toEqual([]);
+  });
+
+  describe('what sounds over the music waits for it', () => {
+    const asentar = () => new Promise((r) => setTimeout(r));
+
+    /** The app's music over a download that the test settles by hand. */
+    function conDescarga() {
+      const g = grabadora();
+      let bajada!: { llega: () => void; falla: (e: Error) => void };
+      const loDeEncima = vi.fn();
+      const precargar = () =>
+        new Promise<void>((llega, falla) => {
+          bajada = { llega, falla };
+        });
+      const musica = conLoDeEncima(
+        crearMusicaDeFondo(() => null, EMISORAS, almacen(), g.tocar, precargar),
+        loDeEncima,
+      );
+      return { g, musica, loDeEncima, bajada: () => bajada };
+    }
+
+    for (const como of ['tocar', 'precargar'] as const) {
+      it(`${como}: nothing else is asked for until the theme is here`, async () => {
+        const { g, musica, loDeEncima, bajada } = conDescarga();
+        void musica[como]('casa');
+        expect(g.sonando, 'it plays right away').toEqual(
+          como === 'tocar' ? ['musica/casa-a.mp3'] : [],
+        );
+        await asentar();
+        expect(loDeEncima).not.toHaveBeenCalled();
+        bajada().llega();
+        await asentar();
+        expect(loDeEncima).toHaveBeenCalledOnce();
+      });
+
+      it(`${como}: a theme that does not come does not take the effects with it`, async () => {
+        const { musica, loDeEncima, bajada } = conDescarga();
+        void musica[como]('casa');
+        await asentar();
+        bajada().falla(new Error('404'));
+        await asentar();
+        expect(loDeEncima).toHaveBeenCalledOnce();
+      });
+    }
+
+    it('the theme already on is not downloaded again by each scene that asks for it', async () => {
+      const g = grabadora();
+      const pedidas: string[] = [];
+      const loDeEncima = vi.fn();
+      const musica = conLoDeEncima(
+        crearMusicaDeFondo(
+          () => null,
+          EMISORAS,
+          almacen(),
+          g.tocar,
+          (_s, ruta) => (pedidas.push(ruta), Promise.reject(new Error('timeout'))),
+        ),
+        loDeEncima,
+      );
+      for (let escena = 1; escena <= 3; escena++) {
+        musica.tocar('arco1');
+        await asentar();
+        expect(loDeEncima, 'the effects are').toHaveBeenCalledTimes(escena);
+      }
+      expect(pedidas).toEqual(['musica/arco1-c.mp3']);
+
+      musica.tocar('arco2');
+      await asentar();
+      expect(pedidas).toEqual(['musica/arco1-c.mp3', 'musica/arco2-c.mp3']);
+    });
+
+    it('without sound there is no theme to wait for', async () => {
+      const loDeEncima = vi.fn();
+      const g = grabadora();
+      const musica = crearMusicaDeFondo(() => null, EMISORAS, almacen(), g.tocar);
+      conLoDeEncima(musica, loDeEncima).tocar('casa');
+      await asentar();
+      expect(loDeEncima).toHaveBeenCalledOnce();
+    });
   });
 
   it('gives every stage of the journey the theme of its arc', () => {
