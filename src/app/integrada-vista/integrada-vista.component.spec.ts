@@ -590,11 +590,14 @@ describe('IntegradaVistaComponent', () => {
       'while a cinematic plays it asks for the sheet that follows',
       sinElAvisoDelResizeObserver(async () => {
         const [primera] = signalsRoutesTree[4].subLevels!;
-        const pedida = vi.spyOn(primera, 'loadComponent' as never);
+        const pedida = vi.spyOn(primera as Required<typeof primera>, 'loadComponent');
         history.replaceState(null, '', `${location.pathname}?nivel=5`);
         const fixture = await montar();
         history.replaceState(null, '', location.pathname);
         const host: HTMLElement = fixture.nativeElement;
+        // The notice asks for the same page behind it: from here on, only the journey can ask.
+        await vi.waitFor(() => expect(pedida).toHaveBeenCalledOnce(), 5000);
+        pedida.mockClear();
 
         void viaje(fixture).viajar();
         await vi.waitFor(() => expect(host.querySelector('app-cinematica')).not.toBeNull(), 5000);
