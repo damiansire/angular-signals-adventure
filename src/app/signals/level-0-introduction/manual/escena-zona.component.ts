@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { CD_EDGES, CD_NODES } from '../../../libs/cd-tree';
 import { CIELO_DEL_ESCENARIO, EscenaDelManual } from './escena-del-manual';
 import { el } from '../../../libs/svg';
+import { envolver, titilar, vaiven } from '../../../libs/vaiven';
 import { PALETA } from './nave-del-manual';
 
 /** Una llamada de la demo o del desafío; `n` sube con cada una, aunque se repita la misma API. */
@@ -181,15 +182,8 @@ export class EscenaZonaComponent extends EscenaDelManual {
       fill: '#ff8ac9',
     });
     if (!this.quieta) {
-      gsap.to(this.anomalia, {
-        scale: 1.25,
-        rotation: 45,
-        svgOrigin: `${ANOMALIA.x} ${ANOMALIA.y}`,
-        duration: 1.1,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-      });
+      const gira = envolver(this.anomalia);
+      this.repetir(gira, vaiven(gira, 'rotate(45deg) scale(1.25)', 1100));
     }
 
     this.capa = el(render, 'g', { 'pointer-events': 'none' });
@@ -273,20 +267,14 @@ export class EscenaZonaComponent extends EscenaDelManual {
       overwrite: 'auto',
     });
     gsap.killTweensOf(lectura.marca);
+    this.repetir(lectura.marca, null);
     if (l.vieja && !this.quieta) {
       gsap.fromTo(
         lectura.marca,
         { opacity: 1, scale: 0.4, transformOrigin: '50% 50%' },
         { scale: 1, duration: 0.3, ease: 'back.out(3)' },
       );
-      gsap.to(lectura.marca, {
-        opacity: 0.35,
-        duration: 0.5,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-        delay: 0.3,
-      });
+      this.repetir(lectura.marca, titilar(lectura.marca, 1, 0.35, 500, 300));
     } else {
       gsap.set(lectura.marca, { opacity: l.vieja ? 1 : 0, scale: 1 });
     }

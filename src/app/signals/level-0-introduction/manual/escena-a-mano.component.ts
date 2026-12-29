@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, input } from '@an
 import { gsap } from 'gsap';
 import { CIELO_DEL_ESCENARIO, EscenaDelManual } from './escena-del-manual';
 import { el } from '../../../libs/svg';
+import { titilar } from '../../../libs/vaiven';
 import { PALETA } from './nave-del-manual';
 
 /** Un lugar del panel: lo que muestra y si quedó viejo. */
@@ -186,20 +187,14 @@ export class EscenaAManoComponent extends EscenaDelManual {
     });
     gsap.to(fila.valor, { attr: { fill: tono.texto }, duration: t, overwrite: 'auto' });
     gsap.killTweensOf(fila.marca);
+    this.repetir(fila.marca, null);
     if (l.viejo && !this.quieta) {
       gsap.fromTo(
         fila.marca,
         { opacity: 1, scale: 0.4, transformOrigin: '50% 50%' },
         { scale: 1, duration: 0.3, ease: 'back.out(3)' },
       );
-      gsap.to(fila.marca, {
-        opacity: 0.35,
-        duration: 0.5,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-        delay: 0.3,
-      });
+      this.repetir(fila.marca, titilar(fila.marca, 1, 0.35, 500, 300));
     } else {
       gsap.set(fila.marca, { opacity: l.viejo ? 1 : 0, scale: 1 });
     }

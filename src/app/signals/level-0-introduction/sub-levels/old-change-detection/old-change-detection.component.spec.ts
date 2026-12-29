@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { repitenSinFin } from '../../testing/gsap';
 import { OldChangeDetectionComponent } from './old-change-detection.component';
 
 describe('OldChangeDetectionComponent', () => {
@@ -58,6 +59,21 @@ describe('OldChangeDetectionComponent', () => {
       expect(pantalla()).toContain('0 de 7 nodos revisados');
       expect(etapas()[1].classList).toContain('pm-etapa--ahora');
       expect(etapas()[0].classList).toContain('pm-etapa--hecho');
+    });
+
+    it('the anomaly turns and what is old twinkles without GSAP repeating anything', async () => {
+      const deMs = (ms: number) =>
+        el
+          .getAnimations({ subtree: true })
+          .filter((a) => a.effect?.getComputedTiming().duration === ms);
+      expect(deMs(1100)).toHaveLength(1);
+      click('.ocd-correr');
+      await vi.waitFor(() => expect(deMs(500)).toHaveLength(1), 5000);
+      expect(repitenSinFin(el)).toBe(0);
+
+      const vivas = [...deMs(1100), ...deMs(500)];
+      fixture.destroy();
+      expect(vivas.map((a) => a.playState)).toEqual(['idle', 'idle']);
     });
 
     it('con una API parcheada, revisa los siete y se resuelve', () => {
