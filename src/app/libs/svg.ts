@@ -13,3 +13,27 @@ export function el<K extends keyof SVGElementTagNameMap>(
   padre.appendChild(n);
   return n;
 }
+
+const puestos = new WeakMap<SVGElement, Record<string, string>>();
+
+/**
+ * Sets the attributes of a node that is drawn on every frame. What did not change is not written, and
+ * what reaches opacity 0 leaves the tree: a transparent node is painted and layered on every frame
+ * like any other.
+ *
+ * What was set is remembered here and not read back, so nobody else may write the same attributes, nor
+ * the inline `display` of a node whose opacity is set.
+ */
+export function fijar(n: SVGElement, attrs: Atributos): void {
+  let puesto = puestos.get(n);
+  if (!puesto) puestos.set(n, (puesto = {}));
+  for (const k in attrs) {
+    const v = String(attrs[k]);
+    if (puesto[k] === v) continue;
+    if (k === 'opacity' && (v === '0') !== (puesto[k] === '0')) {
+      n.style.display = v === '0' ? 'none' : '';
+    }
+    puesto[k] = v;
+    n.setAttribute(k, v);
+  }
+}
