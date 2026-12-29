@@ -126,7 +126,7 @@ export function siguienteEtapa(
 export type Parada =
   | { readonly que: 'cinematica'; readonly capitulo: number }
   | { readonly que: 'pagina'; readonly concepto: number; readonly pagina: number }
-  | { readonly que: 'base' | 'taller' | 'arbol' };
+  | { readonly que: 'base' | 'taller' | 'arbol' | 'prologo' };
 
 /**
  * What a place of the journey shows, in order, up to the first page that is read: from there on, the

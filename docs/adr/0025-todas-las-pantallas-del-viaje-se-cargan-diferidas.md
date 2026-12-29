@@ -31,6 +31,8 @@ así que toda página se monta por el mismo camino (`montarDiferido`).
      Ya pasaba con la página siguiente (punto 2), y ahora alcanza también a la escena que se estaba
      pidiendo. El primer pedido que falla corta la lista, así no llega a las que vienen después. Sin
      conexión desde el principio no pasa: falla el módulo entero, y ese sí se vuelve a pedir.
+   - Con una partida para retomar, lo que abre «Continuar» se pide detrás del aviso, cuando ya se
+     dibujó y la página está quieta: antes competiría con la primera pantalla.
 
 ## Consecuencias
 
