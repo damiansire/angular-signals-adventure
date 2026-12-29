@@ -1294,7 +1294,7 @@ export function dibujarEspacioDeLaTierra(padre: SVGGElement): SVGGElement {
       cy: r2(-2200 + azar(i + 3500) * 3400),
       r: r2(0.7 + azar(i + 3900) * 1.6),
       fill: azar(i + 4300) > 0.82 ? '#ffe2b8' : '#d6dcf4',
-      opacity: r2(0.3 + azar(i + 4700) * 0.6),
+      'fill-opacity': r2(0.3 + azar(i + 4700) * 0.6),
     });
   }
   return raiz;
@@ -1815,9 +1815,13 @@ export function dibujarCieloDeAfuera(padre: SVGGElement, defs: SVGDefsElement): 
     el(cielo, 'ellipse', { ...n, fill: `url(#${P}-nebulosa-${tinte})` });
   }
   for (const { grupo, ...e } of estrellasDeAfuera()) {
-    el(cielo, 'circle', { ...e, opacity: r2(e.opacity * (0.62 + 0.38 * Math.sin(grupo * 2.1))) });
+    el(cielo, 'circle', {
+      ...e,
+      'fill-opacity': r2(e['fill-opacity'] * (0.62 + 0.38 * Math.sin(grupo * 2.1))),
+    });
   }
-  for (const d of estrellasCercanas()) el(cielo, 'path', { d, fill: '#f4f0ff', opacity: 0.85 });
+  for (const d of estrellasCercanas())
+    el(cielo, 'path', { d, fill: '#f4f0ff', 'fill-opacity': 0.85 });
   void defs;
   return cielo;
 }

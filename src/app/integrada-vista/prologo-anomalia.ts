@@ -58,7 +58,7 @@ import {
 } from './prologo-guion';
 import { tramosDeFrase } from '../libs/tramos-de-frase';
 import { azar } from '../libs/azar';
-import { el, type Atributos } from '../libs/svg';
+import { el, fijar, type Atributos } from '../libs/svg';
 import { tocarGolpeMusical } from './musica-de-fondo';
 import { bufferDeEfecto, tocarEfecto, volumenDeEfecto } from './efectos-grabados';
 import {
@@ -199,10 +199,6 @@ export interface PrologoOpciones {
    */
   readonly arbol?: (pagina: PaginaDelManual, alTapar: (tapada: boolean) => void) => Promise<void>;
 }
-
-const fijar = (n: Element, attrs: Atributos): void => {
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-};
 
 /* ── reparto ──────────────────────────────────────────────────────────────────────────────────── */
 
@@ -553,7 +549,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
   // Unas pocas estrellas grandes en cruz: con todas iguales el cielo se lee como ruido.
   const cercanas = el(espacio, 'g');
   for (const d of estrellasCercanas()) {
-    el(cercanas, 'path', { d, fill: '#f4f0ff', opacity: 0.85 });
+    el(cercanas, 'path', { d, fill: '#f4f0ff', 'fill-opacity': 0.85 });
   }
   // Home: the fleet they fly back to, past the anomaly. They never get there.
   const casa = el(espacio, 'g', {
@@ -629,7 +625,7 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       cy: r2(-200 + azar(i + 5200) * 1300),
       r: r2(0.8 + azar(i + 5400) * 2),
       fill: i % 2 ? '#f6b562' : '#7fd6bd',
-      opacity: r2(0.2 + azar(i + 5600) * 0.4),
+      'fill-opacity': r2(0.2 + azar(i + 5600) * 0.4),
     });
   }
 
@@ -1894,9 +1890,14 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
       const vivo = fusion ? fusion.vivo : 1;
       const s = (rb / 10) * suave(nace) * tamanoDeBola(k, sync) * (hilo ? hilo.bola : 1);
       const { g, propia, luz, brasa, contorno } = particulas[k];
+      const seVe = tn >= 0 && fusion ? 0 : vivo * (nace > 0 ? 1 : 0);
+      if (Number(r2(seVe)) === 0) {
+        fijar(g, { opacity: 0 });
+        return;
+      }
       fijar(g, {
         transform: `translate(${r2(b.x)} ${r2(b.y)}) scale(${r2(Math.max(0.001, s))})`,
-        opacity: r2(tn >= 0 && fusion ? 0 : vivo * (nace > 0 ? 1 : 0)),
+        opacity: r2(seVe),
       });
       const c = colaDe(antes[k], b);
       const cola = `rotate(${r2(c.giro)}) scale(${r2(Math.max(0.001, c.largo / Math.max(s, 0.001)))} 1)`;
@@ -2245,7 +2246,8 @@ export function initPrologoAnomalia(host: HTMLElement, opts: PrologoOpciones): (
     operadores.includes('jugando') || manual === 'leyendo' || arbol === 'mirando';
 
   function pintarAdelanto(): void {
-    if (adelanta) adelanta.hidden = quieto || enUnaHoja();
+    const sobra = quieto || enUnaHoja();
+    if (adelanta && adelanta.hidden !== sobra) adelanta.hidden = sobra;
   }
 
   function adelantar(): void {
