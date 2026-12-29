@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { gsap } from 'gsap';
+import { motorDeMuelles } from '../../libs/muelle';
 import { LugarDeLaTripulacionComponent } from './lugar-de-la-tripulacion.component';
 import { TripulacionComponent } from './tripulacion.component';
 
@@ -41,28 +43,67 @@ describe('TripulacionComponent', () => {
   const naves = (cielo: HTMLElement): SVGGElement[] =>
     [...cielo.querySelectorAll<SVGGElement>('svg > g')].slice(-3);
 
-  /** How many attributes the ships write in `ms`. */
-  async function escrituras(cielo: HTMLElement, ms: number): Promise<number> {
-    let cuantas = 0;
-    const contador = new MutationObserver((r) => (cuantas += r.length));
-    contador.observe(cielo, { attributes: true, subtree: true });
-    await espera(ms);
-    contador.disconnect();
-    return cuantas;
-  }
+  /** What is running: five loops per ship (floats, sways, flame, two eyelids) and the object's. */
+  const vida = (cielo: HTMLElement): number => cielo.getAnimations({ subtree: true }).length;
+  const TODA = 16;
+  /** The object comes in its own chunk, and with the machine busy it takes its time. */
+  const conVida = (cielo: HTMLElement, cuanta: number, cuando?: string): Promise<void> =>
+    vi.waitFor(() => expect(vida(cielo), cuando).toBe(cuanta), 10000);
 
-  it('scrolled out of view the ships write nothing, and they breathe again on coming back', async () => {
+  it('floats without waking the page: it writes nothing, and GSAP has nothing to wait for', async () => {
+    // Both clocks are of the whole page: other specs may have left something running on them.
+    const deOtros = new Set(gsap.globalTimeline.getChildren());
     const { fixture, cielo } = montar();
-    await espera(200);
-    expect(await escrituras(cielo, 300), 'in view').toBeGreaterThan(0);
+    await conVida(cielo, TODA);
+
+    let cuadros = 0;
+    const soltar = motorDeMuelles().agregar(() => ++cuadros < 5);
+    motorDeMuelles().despertar();
+    let escritas = 0;
+    const contador = new MutationObserver((r) => (escritas += r.length));
+    contador.observe(cielo, { attributes: true, subtree: true });
+    await vi.waitFor(() => expect(cuadros, 'the clock of the springs ran').toBe(5), 10000);
+    contador.disconnect();
+    soltar();
+    expect(escritas).toBe(0);
+    expect(gsap.globalTimeline.getChildren().filter((t) => !deOtros.has(t)).length).toBe(0);
+    fixture.destroy();
+  });
+
+  it('scrolled out of view the ships rest, and they breathe again on coming back', async () => {
+    const { fixture, cielo } = montar();
+    await conVida(cielo, TODA, 'in view');
 
     hoja.scrollTop = 1500;
-    await espera(200);
-    expect(await escrituras(cielo, 500), 'out of view').toBe(0);
+    await conVida(cielo, 0, 'out of view');
 
     hoja.scrollTop = 0;
-    await espera(200);
-    expect(await escrituras(cielo, 300), 'back in view').toBeGreaterThan(0);
+    await conVida(cielo, TODA, 'back in view');
+    fixture.destroy();
+    expect(vida(cielo), 'gone').toBe(0);
+  });
+
+  it('rests in its place while the life of the background is paused', async () => {
+    const { fixture, cielo } = montar();
+    await conVida(cielo, TODA);
+    const pose = naves(cielo)[0].querySelector('[data-nave]')!;
+
+    hoja.classList.add('fondo-en-pausa');
+    await conVida(cielo, 0);
+    expect(getComputedStyle(pose).transform).toBe('none');
+
+    hoja.classList.remove('fondo-en-pausa');
+    await conVida(cielo, TODA);
+    fixture.destroy();
+  });
+
+  it('a push moves it, and once its springs settle it is drawn at rest', async () => {
+    const { fixture, cielo } = montar();
+    const casco = naves(cielo)[0].querySelector('[data-nave]')!;
+    const empujadas = () => [...casco.querySelectorAll('g[transform^="rotate("]')].length;
+    casco.dispatchEvent(new PointerEvent('pointerdown', { clientX: 100, clientY: 40 }));
+    await vi.waitFor(() => expect(empujadas()).toBe(1));
+    await vi.waitFor(() => expect(empujadas()).toBe(0), 10000);
     fixture.destroy();
   });
 

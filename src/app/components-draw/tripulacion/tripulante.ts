@@ -9,6 +9,7 @@ import {
 } from '../../libs/muelle';
 import { azar } from '../../libs/azar';
 import { el } from '../../libs/svg';
+import { envolver, esperasDeParpadeo, parpadeo, vaiven } from '../../libs/vaiven';
 import { PALETAS, TINTA, dibujarNave, type NaveDibujada } from './nave-del-prologo';
 
 export type Animo = 'tranquila' | 'atenta' | 'preocupada' | 'contenta' | 'harta';
@@ -34,27 +35,31 @@ const HARTA = [$localize`¡basta!`, $localize`¡ya va!`, $localize`¡uf!`];
 const OJOS = { x: 28, y: -18 };
 
 /**
- * Una nave de la tripulación como personaje del viaje: la misma del prólogo, viva. Cada capa tiene
- * su dueño, así ninguna pisa a otra: `vuelo` la trae y la lleva de una página a la otra, `gesto` lo
- * mueven las reacciones (saltitos, sustos), `pose` flota sola y el `rig` lo mueven los muelles de
- * los toques.
+ * A ship of the crew as a character of the journey: the one from the prologue, alive. Each layer has
+ * its owner, so none steps on another: `vuelo` brings it and takes it from one page to the next,
+ * `gesto` is moved by the reactions (hops, scares), `pose` floats and `balanceo` sways on their own,
+ * and the `rig` is moved by the springs of the touches.
  */
 export class Tripulante {
   private readonly nave: NaveDibujada;
   private readonly vuelo: SVGGElement;
   private readonly gesto: SVGGElement;
+  private readonly balanceo: SVGGElement;
+  private readonly parpados: readonly SVGGElement[];
   /** Lo que contiene a la llama: se estira con el motor a fondo, sin pisar su chisporroteo. */
   private readonly tobera: SVGGElement;
   private readonly ojosBase: { readonly g: SVGGElement; readonly base: string }[];
-  private readonly cara = { cejas: 0, alto: 0, ojos: 1, parpado: 1 };
+  private readonly cara = { cejas: 0, alto: 0, ojos: 1 };
   private readonly rot = crearMuelle(0, 150, 7);
   private readonly sq = crearMuelle(0, 260, 10);
   private readonly sacarDelMotor: () => void;
   private animoActual: Animo = 'tranquila';
+  /** Its springs are where they rest, and what is drawn says so. */
+  private asentada = true;
   private paciencia = 0;
   private toques = 0;
-  private vivas: gsap.core.Tween[] = [];
-  private parpadeo: gsap.core.Tween | null = null;
+  /** What keeps it alive; empty when it is still. */
+  private vida: Animation[] = [];
   private volviendo: gsap.core.Tween | null = null;
 
   constructor(
@@ -66,6 +71,7 @@ export class Tripulante {
     this.vuelo = el(padre, 'g');
     this.gesto = el(this.vuelo, 'g');
     this.nave = dibujarNave(this.gesto, indice, defs, prefijo);
+    this.balanceo = envolver(this.nave.pose);
     this.tobera = el(this.nave.rig, 'g');
     this.nave.rig.insertBefore(this.tobera, this.nave.llama);
     this.tobera.appendChild(this.nave.llama);
@@ -73,6 +79,7 @@ export class Tripulante {
       const g = p.parentNode as SVGGElement;
       return { g, base: g.getAttribute('transform') ?? '' };
     });
+    this.parpados = this.ojosBase.map(({ g }) => envolver(g));
     gsap.set(this.gesto, { svgOrigin: '0 28' });
 
     this.nave.pose.addEventListener('pointerdown', this.alTocar);
@@ -80,72 +87,28 @@ export class Tripulante {
     this.vivo(!sinMovimiento());
   }
 
-  private viva = false;
-
   /**
    * Respira o se queda quieta. Lo decide quien la contiene, en vivo: con movimiento reducido o con la
    * vida de fondo en pausa (WCAG 2.2.2) la nave no flota, no chisporrotea y no parpadea. Decidido
    * solo al nacer, cambiar la preferencia con la página abierta no la frenaba.
    */
   vivo(si: boolean): void {
-    if (si === this.viva) return;
-    this.viva = si;
-    if (si) {
-      this.vivir();
-      return;
-    }
-    for (const t of this.vivas) t.kill();
-    this.vivas = [];
-    this.parpadeo?.kill();
-    this.parpadeo = null;
-    this.cara.parpado = 1;
-    this.pintarCara();
-    gsap.set(this.nave.pose, { y: 0, rotation: 0 });
-    gsap.set(this.nave.llama, { scaleX: 1 });
+    if (si === this.vida.length > 0) return;
+    for (const a of this.vida) a.cancel();
+    this.vida = si ? this.vivir() : [];
   }
 
-  /** Respira, chisporrotea y parpadea a intervalos irregulares: quieta se ve de cartón. */
-  private vivir(): void {
-    const fase = this.indice * 0.37;
-    this.vivas = [
-      gsap.to(this.nave.pose, {
-        y: -5,
-        duration: 1.3 + fase,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-      }),
-      gsap.to(this.nave.pose, {
-        rotation: 2.2,
-        svgOrigin: '0 0',
-        duration: 2.1 + fase,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-      }),
-      gsap.to(this.nave.llama, {
-        scaleX: 0.72,
-        svgOrigin: '-66 0',
-        duration: 0.16,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-      }),
+  /** It breathes, its flame sputters and it blinks now and then: still, it looks like cardboard. */
+  private vivir(): Animation[] {
+    const fase = this.indice * 370;
+    this.nave.llama.style.transformOrigin = '-66px 0';
+    const esperas = esperasDeParpadeo(this.indice * 13 + 1);
+    return [
+      vaiven(this.nave.pose, 'translateY(-5px)', 1300 + fase),
+      vaiven(this.balanceo, 'rotate(2.2deg)', 2100 + fase),
+      vaiven(this.nave.llama, 'scaleX(0.72)', 160),
+      ...this.parpados.map((p) => parpadeo(p, esperas)),
     ];
-    let vez = this.indice * 13;
-    const parpadear = (): void => {
-      this.parpadeo = gsap.to(this.cara, {
-        parpado: 0.08,
-        duration: 0.06,
-        ease: 'power1.in',
-        yoyo: true,
-        repeat: 1,
-        delay: 1.6 + azar(++vez) * 3.4,
-        onUpdate: this.pintarCara,
-        onComplete: parpadear,
-      });
-    };
-    parpadear();
   }
 
   /** Mira hacia un punto de la ventana. */
@@ -190,7 +153,7 @@ export class Tripulante {
   }
 
   private readonly pintarCara = (): void => {
-    const { cejas, alto, ojos, parpado } = this.cara;
+    const { cejas, alto, ojos } = this.cara;
     this.nave.cejas.forEach((ceja, k) => {
       const giro = k === 0 ? -cejas : cejas;
       ceja.setAttribute(
@@ -199,10 +162,7 @@ export class Tripulante {
       );
     });
     for (const { g, base } of this.ojosBase) {
-      g.setAttribute(
-        'transform',
-        `${base} scale(${ojos.toFixed(3)} ${(ojos * parpado).toFixed(3)})`,
-      );
+      g.setAttribute('transform', `${base} scale(${ojos.toFixed(3)})`);
     }
   };
 
@@ -256,12 +216,16 @@ export class Tripulante {
     avanzarMuelle(this.sq, dt);
     this.paciencia = Math.max(0, this.paciencia - dt * 0.45);
     if (enReposo(this.rot) && enReposo(this.sq)) {
+      // The clock is shared, and somebody else may keep it running: at rest there is nothing to write.
+      if (this.asentada) return false;
+      this.asentada = true;
       asentar(this.rot);
       asentar(this.sq);
       this.nave.rig.removeAttribute('transform');
       this.nave.antena.setAttribute('transform', 'translate(-6 -30)');
       return false;
     }
+    this.asentada = false;
     const sq = Math.max(-0.3, Math.min(0.3, this.sq.x / 10));
     this.nave.rig.setAttribute(
       'transform',
@@ -373,9 +337,8 @@ export class Tripulante {
   apagar(): void {
     this.nave.pose.removeEventListener('pointerdown', this.alTocar);
     this.sacarDelMotor();
-    this.parpadeo?.kill();
+    this.vivo(false);
     this.volviendo?.kill();
-    for (const t of this.vivas) t.kill();
     gsap.killTweensOf([this.cara, this.gesto, this.vuelo, this.tobera, this.nave.ondas]);
     gsap.killTweensOf(this.nave.pupilas);
   }
