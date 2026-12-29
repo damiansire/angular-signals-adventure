@@ -243,9 +243,13 @@ export class CartExampleComponent {
         if (key) this.drawWire(key);
       };
       this.host.addEventListener('scroll', redraw, { passive: true });
+      // Not a listener of the template: Angular would check the whole page on every move, and only
+      // the eyes of the ships change.
+      this.host.addEventListener('pointermove', this.mirar, { passive: true });
       window.addEventListener('resize', redraw);
       this.destroyRef.onDestroy(() => {
         this.host.removeEventListener('scroll', redraw);
+        this.host.removeEventListener('pointermove', this.mirar);
         window.removeEventListener('resize', redraw);
       });
     }
@@ -261,9 +265,9 @@ export class CartExampleComponent {
   }
 
   /** Las naves miran adonde va el puntero, y se enteran de lo que se toca. */
-  mirar(e: PointerEvent): void {
+  private readonly mirar = (e: PointerEvent): void => {
     this.tripulacion()?.mirar(e.clientX, e.clientY);
-  }
+  };
   tocar(e: PointerEvent): void {
     this.tripulacion()?.seTocoAlgo(e.clientX, e.clientY);
   }
