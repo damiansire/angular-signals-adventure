@@ -836,6 +836,40 @@ describe('IntegradaVistaComponent', () => {
       fixture.destroy();
     });
 
+    it('behind the notice it asks for what «Continuar» opens, and for nothing without a saved game', async () => {
+      const abrir = async () => {
+        history.replaceState(null, '', location.pathname);
+        const fixture = await montar();
+        const pedir = vi.spyOn(viaje(fixture), 'pedirPorAdelantado');
+        await vi.waitFor(() =>
+          expect(fixture.nativeElement.querySelector('app-aviso-auriculares')).not.toBeNull(),
+        );
+        return { fixture, pedir };
+      };
+
+      const sinPartida = await abrir();
+      await new Promise((listo) => setTimeout(listo, 1700));
+      expect(sinPartida.pedir).not.toHaveBeenCalled();
+      sinPartida.fixture.destroy();
+
+      localStorage.setItem(
+        CLAVE,
+        JSON.stringify({
+          v: 4,
+          establecidos: [],
+          cinematicas: [],
+          prologo: true,
+          punto: { lugar: 'viaje' },
+          viaje: { concepto: 4, pagina: 0 },
+        }),
+      );
+      const { fixture, pedir } = await abrir();
+      await vi.waitFor(() => expect(pedir).toHaveBeenCalled(), 3000);
+      expect(pedir.mock.calls).toEqual([[[{ que: 'pagina', concepto: 4, pagina: 0 }]]]);
+      expect(fixture.nativeElement.querySelector('.manual-suelto'), 'nothing opens').toBeNull();
+      fixture.destroy();
+    });
+
     it('a double click, or a held Enter, asks before erasing the saved game but never says yes', async () => {
       const fixture = await montar();
       const vista = fixture.componentInstance as unknown as {

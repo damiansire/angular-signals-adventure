@@ -418,6 +418,25 @@ export class IntegradaVistaComponent {
     return despuesDelAviso(punto, PUNTOS_DEL_PROLOGO, prologo) !== 'colina';
   });
 
+  private readonly aviso = viewChild('aviso');
+  /**
+   * With a game to resume, what «Continuar» opens is asked for behind the notice, once it is drawn and
+   * the page is quiet: before that it would share the line with the first screen (ADR 0025).
+   */
+  private readonly adelantarLoGuardado = effect(() => {
+    if (!this.aviso() || !this.retomaDespuesDelAviso()) return;
+    void momentoQuieto().then(() => {
+      if (this.destroyRef.destroyed) return;
+      const { punto, prologo } = this.partida();
+      const { a } = entradaDeLaHistoria(punto, PUNTOS_DEL_PROLOGO, prologo);
+      void this.pedirPorAdelantado(
+        a === 'viaje'
+          ? paradasDe(this.lugarDelViaje(), this.paginasPorConcepto)
+          : [{ que: 'prologo' }],
+      );
+    });
+  });
+
   protected retomarDondeQuedo(): void {
     this.medicion.alPasarElAviso();
     this.angieEsperando.set(false);
@@ -623,6 +642,8 @@ export class IntegradaVistaComponent {
       }
       case 'arbol':
         return ARBOL_DE_SIGNAL_SPACE.cargar();
+      case 'prologo':
+        return import('./prologo-anomalia');
       case 'base':
         return import('./base/base.component');
       case 'taller':
