@@ -259,6 +259,16 @@ describe('PlanetaComponent', () => {
     expect(el.querySelector('.vl__corre')).toBeNull();
   }, 15_000);
 
+  it('with the music on the controls leave, and moving the pointer brings them back', async () => {
+    const el = await abrir();
+    const planeta = el.querySelector('.pl')!;
+    el.querySelector<HTMLButtonElement>('.pl__tocar')!.click();
+    planeta.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
+    await vi.waitFor(() => expect(planeta.classList).toContain('pl--quieto'), 6000);
+    planeta.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
+    await vi.waitFor(() => expect(planeta.classList).not.toContain('pl--quieto'));
+  }, 15_000);
+
   it('parando justo antes de que llegue a la ventana, la ventana no se abre', async () => {
     const el = await abrir();
     const boton = el.querySelector<HTMLButtonElement>('.pl__llover')!;

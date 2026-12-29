@@ -927,14 +927,25 @@ export class IntegradaVistaComponent {
   }
 
   /** Con el mouse, la tripulación sigue al puntero con la mirada: un cuadro, una mirada. */
-  protected mirarLaEtapa(e: PointerEvent): void {
+  private readonly mirarLaEtapa = (e: PointerEvent): void => {
     if (e.pointerType !== 'mouse' || this.mirada !== null || !this.tripulacion()) return;
     const { clientX, clientY } = e;
     this.mirada = requestAnimationFrame(() => {
       this.mirada = null;
       this.tripulacion()?.mirar(clientX, clientY);
     });
-  }
+  };
+
+  /**
+   * Not a listener of the template: Angular would check this whole view on every move of the mouse,
+   * and the only thing that changes is where the ships look.
+   */
+  private readonly seguirAlPuntero = effect((onCleanup) => {
+    const hoja = this.hojaDelManual()?.nativeElement;
+    if (!hoja) return;
+    hoja.addEventListener('pointermove', this.mirarLaEtapa, { passive: true });
+    onCleanup(() => hoja.removeEventListener('pointermove', this.mirarLaEtapa));
+  });
 
   private leerManual(
     paginas: readonly PaginaDelManual[],
