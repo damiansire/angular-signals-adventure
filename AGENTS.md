@@ -16,14 +16,24 @@ todos lados, estilada con Tailwind. No es una librería ni un monorepo.
 - **Un desafío no dice nada que Angular no haga:** su `settle` se escribe a mano, así que
   `signals/desafios-contra-angular.spec.ts` corre el código de cada posición de la perilla en Angular
   real y compara las lecturas. Un desafío nuevo suma ahí su corrida.
-- Antes de dar por terminado un cambio de código, corré lo mismo que CI, sin
-  errores ni warnings nuevos (`npm test` corre una vez; `npm run test:watch` queda mirando). Los
+- En tu máquina corré solo lo que toca el cambio, sin errores ni warnings nuevos (`--include` acepta un
+  spec o una carpeta; `npm run test:watch` queda mirando). Los
   tests son Vitest en un Chromium headless de Playwright ([ADR 0031](./docs/adr/0031-los-tests-corren-con-vitest-en-chromium.md)):
   la primera vez, `npx playwright install chromium --only-shell`.
 
   ```bash
-  npm run lint && npm run format:check && npm run gate:prosa && npm run test:scripts && npm test && npm run build
+  npx ng test --watch=false --include <spec>
+  npx eslint --max-warnings 0 --no-warn-ignored <archivos>
+  npx prettier --check --ignore-unknown <archivos de src/ y scripts/>
   ```
+
+  Si tocaste textos de una pantalla, también `npm run gate:prosa`; si tocaste `scripts/`, el test de ese
+  script con `node --test`.
+
+- **La suite entera corre en GitHub Actions, sobre la rama:** lint, formato, prosa, scripts, tests y los dos
+  builds. Abrí el PR en borrador, esperá con `gh pr checks --watch` y marcalo con `gh pr ready` cuando esté
+  en verde. Si algo da rojo, en tu máquina se corre solo eso, para arreglarlo. Un warning del build no da
+  rojo: mirá en el registro de ese paso que no haya uno nuevo.
 
   Si un paso falla en CI, el PR no mergea y el deploy a Pages tampoco ocurre:
   `deploy.yml` escucha el resultado de CI, no el push.
