@@ -138,6 +138,9 @@ export class CircuitoComponent {
     observador.observe(this.raiz);
     window.addEventListener(IMPACTO, alImpacto);
     this.raiz.addEventListener('click', alClick, { capture: true });
+    // Not a listener of the template: Angular would check the page of the demo on every move, and
+    // what follows the pointer is drawn by the springs.
+    this.raiz.addEventListener('pointermove', this.alMover, { passive: true });
     this.destroyRef.onDestroy(() => {
       sacar();
       observador.disconnect();
@@ -271,7 +274,7 @@ export class CircuitoComponent {
     this.agarre = { id: e.pointerId, cuerpo, x0: e.clientX, y0: e.clientY, arrastro: false };
   }
 
-  protected alMover(e: PointerEvent): void {
+  private readonly alMover = (e: PointerEvent): void => {
     const a = this.agarre;
     if (!a || a.id !== e.pointerId) return;
     const dx = e.clientX - a.x0;
@@ -291,7 +294,7 @@ export class CircuitoComponent {
       v.y.destino = a.cuerpo.y.destino * ARRASTRE_DEL_VECINO;
     }
     motorDeMuelles().despertar();
-  }
+  };
 
   protected alSoltar(e: PointerEvent): void {
     const a = this.agarre;
