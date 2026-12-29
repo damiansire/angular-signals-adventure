@@ -18,8 +18,8 @@
   font-weight: 500;
 }
 
-/* The corner above the foot of the sheet, like the card it replaces: it starts hidden and shows once
-   the page settled, because while the page slides in it is the containing block of this `fixed`. */
+/* The corner above the foot of the sheet, like the card it replaces. She comes in once the page has
+   settled: first what there is to read, then who helps. */
 .etapa__angie {
   position: fixed;
   right: clamp(14px, 3vw, 30px);
@@ -30,7 +30,18 @@
   flex-direction: column-reverse;
   align-items: flex-end;
   gap: 0.4rem;
-  animation: prologo-pista 0.9s both;
+  animation: angie-llega 0.9s;
+}
+@keyframes angie-llega {
+  0%,
+  70% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .etapa__angie {
+    animation: none;
+  }
 }
 @media (min-width: 760.02px) and (min-height: 500.02px) {
   .manual-suelto--viaje .etapa__angie {

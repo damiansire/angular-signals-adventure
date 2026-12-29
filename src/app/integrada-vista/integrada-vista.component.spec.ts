@@ -547,6 +547,19 @@ describe('IntegradaVistaComponent', () => {
       }),
     );
 
+    it('its content and Angie fade in, and the bars do not', async () => {
+      const fixture = await montar();
+      const hoja = (await abrirEtapa(fixture, 0)).closest('.prologo__manual')!;
+      for (const pieza of ['.prologo__manual-cuerpo', '.etapa__angie'])
+        expect(suAnimacionExiste(hoja.querySelector(pieza)!), pieza).toBe(true);
+      for (const barra of [
+        hoja,
+        ...hoja.querySelectorAll(':scope > :is(header, .prologo__manual-pie)'),
+      ])
+        expect(getComputedStyle(barra).animationName, barra.className).toBe('none');
+      fixture.destroy();
+    });
+
     it(
       'al destruir se lleva el componente montado pero NO la .subhost que lo aloja',
       sinElAvisoDelResizeObserver(async () => {
