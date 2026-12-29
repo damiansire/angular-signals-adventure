@@ -18,7 +18,8 @@ sobre el build de producción con cambios de otra sesión todavía sin commitear
 - [x] **C3. GSAP sale del bundle inicial.** Cerrado el 2026-12-23 (`3adf83dd`, `ab3b1b57`): de 776,5 a
       691,3 kB, y de 204 a 176 kB de descarga estimada.
 - [x] **C4. El presupuesto del bundle inicial frena de verdad.** Cerrado el 2026-12-23 (`8519a30b`):
-      aviso en 710 kB y error en 750 kB, con el total medido en 691,3 kB (679,8 en inglés).
+      aviso en 710 kB y error en 750 kB, con el total medido en 691,3 kB (679,8 en inglés). Desde el
+      2026-12-29 hay uno por pantalla ([ADR 0049](./adr/0049-la-aventura-tambien-se-carga-diferida.md)).
 - [x] **C5. Un solo lugar busca el atributo `_ngcontent`.** Cerrado el 2026-12-23 (`94cb4d66`):
       `atributoDeEncapsulacion`, en `estampado-tardio.ts`.
 

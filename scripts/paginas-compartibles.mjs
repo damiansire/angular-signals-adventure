@@ -15,7 +15,7 @@
 //
 //   node scripts/paginas-compartibles.mjs [build folder]   (writes music.html, planeta.html, play.html
 //                                                            and the known routes, and the same in en/)
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -221,12 +221,30 @@ export function htmlDe(indice, paginas, rutas, archivosDeLaPagina) {
   return html;
 }
 
+/**
+ * What the first screen of each page may weigh over what every page downloads (`budgets` in
+ * angular.json), in kB before compressing. Here and not there, because a screen is several files that
+ * it shares with others, and a budget of Angular counts one, or nothing if its name is wrong.
+ */
+export const TOPES_KB = { index: 490, play: 490, music: 260, planeta: 260 };
+
+/** Throws if the first screen of `ruta` weighs more than it may, or has no limit. */
+export function revisarElPeso(ruta, bytes) {
+  const tope = TOPES_KB[ruta];
+  if (!(bytes / 1000 <= tope)) {
+    throw new Error(`the first screen of ${ruta} weighs ${bytes / 1000} kB, and it may ${tope}`);
+  }
+}
+
 /** Writes in `carpeta` every HTML of its language. Throws if a file to preload is not there. */
 function escribir(carpeta, paginas, rutas, stats) {
   const archivosDeLaPagina = (ruta) => {
     const archivos = archivosDe(stats, PRIMERA_PANTALLA[ruta]);
     const falta = archivos.find((f) => !existsSync(join(carpeta, f)));
     if (falta) throw new Error(`${falta} is in the stats but not in ${carpeta}`);
+    const bytes = archivos.reduce((suma, f) => suma + statSync(join(carpeta, f)).size, 0);
+    revisarElPeso(ruta, bytes);
+    console.log(`${join(carpeta, ruta)}: ${archivos.length} files, ${Math.round(bytes / 1000)} kB`);
     return archivos;
   };
   const indice = readFileSync(join(carpeta, 'index.html'), 'utf8');
