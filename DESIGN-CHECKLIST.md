@@ -132,6 +132,9 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       `keydown` del espacio se cancela para que no desplace la página. Con spec.
 - [x] (2026-12-29) Un campo con error lo dice: `aria-invalid`, `aria-describedby` y el error con
       `role="alert"`. Defecto resuelto: en 7/4, 7/5 y 7/6 era un borde rojo y un texto suelto. Con spec.
+- [x] (2026-12-29) Al abrir otra ruta (la música, el carrito, y volver) el foco va al contenido, salvo
+      que la pantalla nueva lo tome. Defecto resuelto: caía en el `body`, y un lector de pantalla no
+      decía nada de lo que se acababa de abrir. Con spec, y probado con Tab y Enter reales.
 
 ## Trabajo de fondo (lo que corre cuando no lo estás mirando)
 

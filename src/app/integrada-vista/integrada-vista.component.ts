@@ -413,12 +413,14 @@ export class IntegradaVistaComponent {
   /**
    * A screen that leaves takes the focus with it, and with the keyboard the next Tab started over from
    * the top of the page: it goes to the one thing to do on the screen that takes its place. If the
-   * focus is already on something in use, it stays there.
+   * focus is already on something in use, it stays there; `#main-content`, where a new route leaves
+   * it, is only a place to start from.
    */
   private recuperarElFoco(selector: string): void {
     if (!this.conTeclado) return;
     const conFoco = this.host.ownerDocument.activeElement;
-    if (conFoco && conFoco !== this.host.ownerDocument.body && !conFoco.closest('[inert]')) return;
+    const enUso = conFoco && !conFoco.contains(this.host) && !conFoco.closest('[inert]');
+    if (enUso) return;
     this.host.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
   }
 
