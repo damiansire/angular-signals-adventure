@@ -251,6 +251,21 @@ describe('AvisoAuricularesComponent, las dos opciones', () => {
     return { fixture, host: fixture.nativeElement as HTMLElement, pasos };
   }
 
+  it("its own loops on SVGs move with transform, Angie's aside: loose scale and rotate never composite", async () => {
+    const { host } = await abrir();
+    const sueltos = host
+      .getAnimations({ subtree: true })
+      .filter((a): a is CSSAnimation => a instanceof CSSAnimation && /_?aa-/.test(a.animationName))
+      .filter((a) => a.effect instanceof KeyframeEffect && a.effect.target instanceof SVGElement)
+      .filter((a) =>
+        (a.effect as KeyframeEffect)
+          .getKeyframes()
+          .some((k) => 'scale' in k || 'rotate' in k || 'translate' in k),
+      )
+      .map((a) => a.animationName);
+    expect(sueltos).toEqual([]);
+  });
+
   it('la música prende el sonido en el mismo toque, la deja en su tamaño y avisa una sola vez', async () => {
     const { host, pasos, fixture } = await abrir();
     boton(host, '.aa__item--musica').click();

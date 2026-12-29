@@ -386,9 +386,9 @@ export class AvisoAuricularesComponent {
     for (const i of destellosDelTiempo(tiempo, pulsos.length)) {
       pulsos[i]?.animate(
         [
-          { opacity: 0, scale: 0.4 },
-          { opacity: 1, scale: 1, offset: 0.2 },
-          { opacity: 0, scale: 0.7 },
+          { opacity: 0, transform: 'scale(0.4)' },
+          { opacity: 1, transform: 'scale(1)', offset: 0.2 },
+          { opacity: 0, transform: 'scale(0.7)' },
         ],
         { duration: 700, easing: 'ease-out' },
       );
@@ -437,9 +437,9 @@ export class AvisoAuricularesComponent {
       );
       grupo.firstElementChild?.animate(
         [
-          { opacity: 0, scale: 0.2, rotate: '0deg' },
-          { opacity: 1, scale: 1, rotate: '30deg', offset: 0.25 },
-          { opacity: 0, scale: 0.5, rotate: '90deg' },
+          { opacity: 0, transform: 'rotate(0deg) scale(0.2)' },
+          { opacity: 1, transform: 'rotate(30deg) scale(1)', offset: 0.25 },
+          { opacity: 0, transform: 'rotate(90deg) scale(0.5)' },
         ],
         { duration: 900, easing: 'ease-out' },
       );
@@ -469,10 +469,10 @@ export class AvisoAuricularesComponent {
       .querySelector('.aa__trazos')
       ?.animate(
         [
-          { strokeOpacity: 0.55 },
-          { strokeOpacity: 1, offset: 0.2 },
-          { strokeOpacity: 1, offset: 0.6 },
-          { strokeOpacity: 0.55 },
+          { opacity: 0.55 },
+          { opacity: 1, offset: 0.2 },
+          { opacity: 1, offset: 0.6 },
+          { opacity: 0.55 },
         ],
         duracion,
       );
@@ -491,7 +491,14 @@ export class AvisoAuricularesComponent {
     // of that would grow it from the corner of the sky, not from its middle.
     grupo
       .querySelector('.aa__calco')
-      ?.animate([{ scale: 1 }, { scale: 1.8, offset: 0.2 }, { scale: 1 }], duracion);
+      ?.animate(
+        [
+          { transform: 'scale(1)' },
+          { transform: 'scale(1.8)', offset: 0.2 },
+          { transform: 'scale(1)' },
+        ],
+        duracion,
+      );
   }
 
   /**
