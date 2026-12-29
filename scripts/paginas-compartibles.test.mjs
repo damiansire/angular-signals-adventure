@@ -2,9 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import {
+  archivosDe,
   conMetadatos,
+  conPrecarga,
+  htmlDe,
   PAGINAS,
   PAGINAS_EN,
+  PRIMERA_PANTALLA,
   rutasConocidas,
   SITIO,
 } from './paginas-compartibles.mjs';
@@ -80,6 +84,71 @@ test('each page names the site in its own language', () => {
     valor(musica, 'property', 'og:site_name'),
     'Angular Signals: an interactive introduction',
   );
+});
+
+const estatico = (path) => ({ path, kind: 'import-statement' });
+const STATS = {
+  outputs: {
+    'main.js': {
+      entryPoint: 'src/main.ts',
+      imports: [estatico('comun.js'), { path: 'pantalla.js', kind: 'dynamic-import' }],
+    },
+    'comun.js': { imports: [] },
+    'pantalla.js': {
+      entryPoint: 'src/pantalla.ts',
+      imports: [
+        estatico('comun.js'),
+        estatico('angie.js'),
+        { path: 'sonido.js', kind: 'dynamic-import' },
+      ],
+    },
+    'angie.js': { imports: [estatico('gema.js'), estatico('pantalla.js')] },
+    'gema.js': { imports: [] },
+    'sonido.js': { imports: [] },
+  },
+};
+
+test('the first screen brings what it imports, but not what main has or what it asks for later', () => {
+  assert.deepEqual(archivosDe(STATS, 'src/pantalla.ts'), ['pantalla.js', 'angie.js', 'gema.js']);
+});
+
+test('a first screen that is not in the build fails instead of shipping without it', () => {
+  assert.throws(() => archivosDe(STATS, 'src/otra.ts'), /src\/otra\.ts/);
+});
+
+const precargadas = (html) =>
+  [...html.matchAll(/<link rel="modulepreload" href="([^"]*)" \/>/g)].map((m) => m[1]);
+
+test('the preloads go inside the head', () => {
+  const [cabeza] = conPrecarga(raiz, ['a.js', 'b.js']).split('</head>');
+  assert.deepEqual(precargadas(cabeza), ['a.js', 'b.js']);
+});
+
+test('only the root and the pages with a card preload, each one its own', () => {
+  const html = htmlDe(raiz, PAGINAS, ['practica/carrito', 'cine/1'], (ruta) => [`${ruta}.js`]);
+  assert.deepEqual(precargadas(html.index), ['index.js']);
+  assert.deepEqual(precargadas(html.music), ['music.js']);
+  assert.deepEqual(precargadas(html['practica/carrito']), []);
+  assert.equal(html['cine/1'], raiz);
+});
+
+test('the English copies have the English card, not the Spanish one of the build', () => {
+  const html = htmlDe(raiz, PAGINAS_EN, ['practica/carrito'], () => []);
+  assert.match(html['practica/carrito'], /<html lang="en"/);
+  assert.equal(valor(html['practica/carrito'], 'property', 'og:url'), `${SITIO}en/`);
+});
+
+test('a second run over the same build leaves it as the first one', () => {
+  const escribir = (indice) => htmlDe(indice, PAGINAS_EN, ['cine/1'], (ruta) => [`${ruta}.js`]);
+  const primera = escribir(raiz);
+  assert.deepEqual(escribir(primera.index), primera);
+});
+
+test('every page with a card says what its first screen is, and the file exists', () => {
+  for (const ruta of ['index', ...Object.keys(PAGINAS), ...Object.keys(PAGINAS_EN)]) {
+    const fuente = PRIMERA_PANTALLA[ruta];
+    assert.ok(fuente && existsSync(new URL(`../${fuente}`, import.meta.url)), ruta);
+  }
 });
 
 test('every address of the router has its own page, so no deep link goes through 404.html', async () => {
