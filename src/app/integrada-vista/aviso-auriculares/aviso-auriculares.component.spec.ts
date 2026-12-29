@@ -320,3 +320,67 @@ describe('AvisoAuricularesComponent, las dos opciones', () => {
     expect(parseFloat(viajera().style.getPropertyValue('--y'))).toBeGreaterThan(arriba);
   });
 });
+
+describe('AvisoAuricularesComponent, the hill behind it', () => {
+  let colina: HTMLElement;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    TestBed.configureTestingModule({
+      imports: [AvisoAuricularesComponent],
+      providers: [provideZonelessChangeDetection()],
+    });
+    colina = document.body.appendChild(document.createElement('div'));
+    colina.innerHTML = '<div class="ini--sin-armar"></div><div class="ini--sin-armar"></div>';
+    vi.spyOn(sonido(), 'desbloquear').mockReturnValue(undefined);
+    vi.spyOn(sonido(), 'alternar').mockReturnValue(true);
+  });
+
+  afterEach(() => {
+    colina.remove();
+    vi.useRealTimers();
+  });
+
+  function abrir(retoma = false) {
+    const fixture = TestBed.createComponent(AvisoAuricularesComponent);
+    colina.appendChild(fixture.nativeElement);
+    fixture.componentRef.setInput('retoma', retoma);
+    fixture.detectChanges();
+    return { fixture, host: fixture.nativeElement as HTMLElement };
+  }
+  const sinArmar = (): number => colina.querySelectorAll('.ini--sin-armar').length;
+
+  it('waits out of the layout while the menu is up, and the adventure lays it out piece by piece', () => {
+    const { host } = abrir();
+    vi.advanceTimersByTime(60_000);
+    expect(sinArmar(), 'reading the menu').toBe(2);
+    elegirLaAventura(host);
+    expect(sinArmar(), 'chosen').toBe(1);
+    vi.advanceTimersByTime(50);
+    expect(sinArmar()).toBe(0);
+  });
+
+  it('a fall that comes with pieces still missing finds it whole: it measures its stone', () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    const { fixture, host } = abrir();
+    const alLlegar: number[] = [];
+    fixture.componentInstance.llego.subscribe(() => alLlegar.push(sinArmar()));
+    elegirLaAventura(host);
+    expect(alLlegar).toEqual([0]);
+  });
+
+  it('resuming a game or going to the planet never lays it out, however long the menu was read', () => {
+    const leerYElegir = (retoma: boolean, item: string): number => {
+      const { host } = abrir(retoma);
+      vi.advanceTimersByTime(5000);
+      boton(host, item).click();
+      vi.advanceTimersByTime(5000);
+      return sinArmar();
+    };
+    expect(leerYElegir(true, '.aa__item--continuar'), 'resuming').toBe(2);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    expect(leerYElegir(false, '.aa__item--musica'), 'to the planet').toBe(2);
+  });
+});
