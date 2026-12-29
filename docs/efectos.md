@@ -23,6 +23,10 @@ Los efectos del juego son grabaciones CC0, elegidas de oído por Damian sobre la
 | Las cinemáticas                | `toque`, `beat`, `transmision`                                                                                                              |
 | El planeta de Angie (`/music`) | `puerta`, `sorbo`, `hierve`, `charco`, `lanza`, `plaf`, `amasa`, `patina`, `paraguas`, `asciende`, `desciende`: generados con Lyria (abajo) |
 
+Se bajan los de todo el juego juntos (`precargarEfectos`), con prioridad baja y detrás de la música
+que tiene que entrar. El que una escena pide antes de que salga esa tanda va aparte, con la prioridad de
+siempre; el que ya espera en la tanda no sube, y esa vez suena su sintetizado, si lo tiene.
+
 ## De dónde salen los demás (todo CC0)
 
 - **Kenney** (https://kenney.nl, CC0; dar crédito no es obligatorio): los paquetes _Sci-Fi Sounds_,

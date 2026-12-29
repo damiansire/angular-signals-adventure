@@ -24,7 +24,7 @@ proyecto suyo, que le gustó.
 3. **Los golpes musicales también son grabados** (Damian, 2026-12-17: lo sintetizado se cambia por
    Lyria): el título y el cierre de cada cinemática, Angie volviéndose luz y el acorde final del
    prólogo son los primeros segundos de una toma de Lyria (`scripts/musica-golpe.mjs`). Un golpe que
-   llega tarde no suena: se precargan apenas arranca cualquier música. Los efectos (el zumbido y los
+   llega tarde no suena: se precargan con cualquier música, apenas llegó su tema (2026-12-29). Los efectos (el zumbido y los
    golpes de la anomalía, la radio del sol, los toques de las cinemáticas, los blips) siguen
    sintetizados: Lyria hace música, no efectos.
 4. **Bucles sin costura.** `scripts/musica-bucle.mjs` corta cada toma en frases enteras de cuatro

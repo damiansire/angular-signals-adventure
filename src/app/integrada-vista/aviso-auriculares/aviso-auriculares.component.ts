@@ -24,6 +24,7 @@ import { enLaOtraVersion } from '../../libs/idioma';
 import { sinMovimiento } from '../../libs/muelle';
 import { sonido } from '../../libs/sonido';
 import { ALBA_MS, TECLA_MS, type LuzQueLlega } from '../inicio-angie';
+import { precargarLosDeLaEscena } from '../efectos-grabados';
 import { musicaDeFondo } from '../musica-de-fondo';
 import { PIEDRA_DE_LA_COLINA, SOMBRA_DE_LA_PIEDRA } from '../piedra-de-la-colina';
 import { GorroComponent } from '../planeta/gorro.component';
@@ -81,7 +82,11 @@ import {
   type ItemDelMenu,
   type Opcion,
 } from './eleccion';
-import { crearSonidoDeLaCaida, type SonidoDeLaCaida } from './sonido-de-la-caida';
+import {
+  EFECTOS_DE_LA_CAIDA,
+  crearSonidoDeLaCaida,
+  type SonidoDeLaCaida,
+} from './sonido-de-la-caida';
 import { EnlaceAlCodigoComponent } from './enlace-al-codigo.component';
 
 type Momento =
@@ -595,6 +600,11 @@ export class AvisoAuricularesComponent {
       return;
     }
     this.elegida.set('aventura');
+    // The hill's theme takes over from the morning of the fall: it has to be downloaded by then, or
+    // the morning would leave into silence. Asked for from the touch, with what the fall itself sounds
+    // like, the test of the headphones is time they gain.
+    void musicaDeFondo().precargar('colina');
+    precargarLosDeLaEscena(EFECTOS_DE_LA_CAIDA);
     this.aquietarElCielo();
     this.armarDeAUna();
     if (conSonido) {
@@ -834,9 +844,6 @@ export class AvisoAuricularesComponent {
     const piezas = this.piezasDeLaCaida();
     const oido = crearSonidoDeLaCaida(() => sonido().salida());
     this.sonidoDeLaCaida = oido;
-    // The hill's theme takes over from the morning: it has to be downloaded by then, or the
-    // morning would leave into silence.
-    musicaDeFondo().precargar('colina');
     this.aquietarElAviso();
     // She crouches calm, lights up warm and turns into a star in silence. Without sound she keeps
     // the warm face she chose it with.

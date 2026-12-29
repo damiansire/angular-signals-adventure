@@ -1006,7 +1006,6 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
     heredarEstrellas(t < NACE_MS ? (opts.estrellasDeEntrada?.() ?? []) : []);
     saltar?.focus({ preventScroll: true });
     if (!opts.congelado) {
-      precargarEfectos();
       sonido().precargar(reloj.flatMap((l) => VOCES_GRABADAS[l.id]?.archivo ?? []));
       musicaDeFondo().precargar('casa');
       const pista = MUSICA_EMISORAS.colina.emisoras.find((e) => e.id === MUSICA_DEL_LORE);
@@ -1019,6 +1018,7 @@ export function initLoreInicial(host: HTMLElement, opts: LoreOpciones): Lore {
           1.6,
         );
       }
+      precargarEfectos();
       // What already happened before `desde` does not sound.
       for (const [id, cuando] of golpes) if (cuando < t) sonaron.add(id);
     }

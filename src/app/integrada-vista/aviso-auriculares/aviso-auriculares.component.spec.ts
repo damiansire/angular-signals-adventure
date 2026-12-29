@@ -2,9 +2,11 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 
 import { sonido } from '../../libs/sonido';
+import { musicaDeFondo } from '../musica-de-fondo';
 import { hasta } from '../testing/cuadros';
 import { AvisoAuricularesComponent } from './aviso-auriculares.component';
 import { CLAVE_EXPERIENCIA } from './aviso-auriculares';
+import { EFECTOS_DE_LA_CAIDA } from './sonido-de-la-caida';
 
 const boton = (host: HTMLElement, clase: string): HTMLButtonElement =>
   host.querySelector<HTMLButtonElement>(clase)!;
@@ -290,6 +292,20 @@ describe('AvisoAuricularesComponent, las dos opciones', () => {
     expect(giro()).not.toBe(antes);
     expect(textos(host)[0]).toBe('Nueva partida');
     expect(pasos).toEqual([]);
+  });
+
+  it("the touch that chooses the adventure asks for the hill's music and the sounds of the fall", async () => {
+    const { host } = await abrir();
+    const ctx = new OfflineAudioContext(1, 128, 44100);
+    const salida = { ctx: ctx as unknown as AudioContext, salida: ctx.destination };
+    vi.spyOn(sonido(), 'salida').mockReturnValue(salida);
+    const pedir = vi.spyOn(window, 'fetch').mockResolvedValue(new Response(null, { status: 404 }));
+    const musica = vi.spyOn(musicaDeFondo(), 'precargar').mockResolvedValue(undefined);
+    elegirLaAventura(host);
+    expect(musica).toHaveBeenCalledWith('colina');
+    const pedidos = pedir.mock.calls.map(([ruta]) => String(ruta));
+    for (const cual of EFECTOS_DE_LA_CAIDA)
+      expect(pedidos.filter((ruta) => ruta.includes(`efectos/${cual}.`)).length, cual).toBe(1);
   });
 
   it('el link al código abre el repositorio aparte y sale del Tab al elegir', async () => {

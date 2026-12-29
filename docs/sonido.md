@@ -125,6 +125,11 @@ maqueta tramo por tramo, todo sintetizado.
       amanecer se va en el mismo tiempo en que ella entra (`ENTRA_UN_MOMENTO`).
 - [x] Con el sonido apagado no suena nada ni se baja la música; con movimiento reducido no hay
       caída, y tampoco su sonido.
+- [x] (2026-12-29) El tema de la colina y los seis efectos de la caída se piden con el toque que elige
+      la aventura; los golpes y los demás efectos, cuando el tema ya llegó. Los 2 MB juntos llegaban, en
+      un celular, cuando la colina ya llevaba segundos en silencio. En toda la app la música que entra
+      se pide antes que los efectos, y la tanda de los efectos va con prioridad baja. El que una escena
+      pide antes de que salga la tanda va con la de siempre; el que ya espera en ella no sube.
 - [x] (2026-12-19) «Las nubes duran muy poco tiempo, me gustaría que te metieras más ahí»: la
       cámara frena al entrar en las nubes (`vueloDeLaCaida`, hasta el 40 % de su paso) y son siete en
       vez de cinco; se ven más de 1,6 s en vez de 0,9 (con test), y la caída dura 4,9 s en vez de 4,3.

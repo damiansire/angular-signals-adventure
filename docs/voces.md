@@ -96,7 +96,9 @@ node scripts/voces.mjs --indice                                   # con el tempo
 
 `sonido().precargar()` baja los mp3 antes de que hagan falta (si el sonido está apagado, recién
 cuando lo prenden): el prólogo y cada cinemática al montarse, el viaje al llegar a una hoja y la
-colina mientras suena la radio.
+colina mientras suena la radio. Las del viaje son un centenar y se piden todas juntas, así que van
+con prioridad baja y hasta un minuto de espera, detrás de la línea que está por sonar y del código de la hoja
+(2026-12-29): con los 15 s de las demás, por debajo de 1 Mbps casi todas se daban por perdidas.
 
 - **Prólogo, cinemáticas y colina:** `sonido().hablar(quien, texto, ventana, archivo)` usa la
   grabación si ya está lista y entra en la ventana; si no, los blips de ese personaje. El reloj

@@ -188,9 +188,10 @@ export interface Sonido {
   hablar(quien: Voz, texto: string, ventanaMs: number, grabada?: string): void;
   /**
    * Pide las grabaciones que van a sonar, para que estén listas cuando les toque. Con el sonido
-   * apagado no baja nada: lo hace recién cuando lo prenden.
+   * apagado no baja nada: lo hace recién cuando lo prenden. With `sinApuro` they give way to whatever
+   * else is downloading: a big batch, most of it for later.
    */
-  precargar(grabadas: readonly string[]): void;
+  precargar(grabadas: readonly string[], sinApuro?: boolean): void;
   /**
    * Toca solo una grabación, sin ventana ni blips: para una línea que queda en pantalla hasta que
    * quien mira sigue (las hojas del viaje). Corta la grabación que estaba sonando, y con `null` solo
@@ -231,17 +232,29 @@ export interface EntornoSonido {
     'addEventListener' | 'removeEventListener' | 'visibilityState'
   > | null;
   /** Cómo se baja una grabación. Por defecto `fetch`, relativo al `<base href>`. */
-  readonly traer?: (ruta: string) => Promise<ArrayBuffer>;
+  readonly traer?: (ruta: string, sinApuro: boolean) => Promise<ArrayBuffer>;
 }
 
 /** Una grabación cortada al borde de su ventana suena peor que los blips: tiene que entrar. */
 const HOLGURA_GRABADA_MS = 40;
 
+/**
+ * How a recording for later is fetched: behind the code of the scene and the music that has to come in
+ * now. Its time counts from when it is asked for, waiting in line included, so it gets a minute: with
+ * the usual limit, under 1 Mbps most of a big batch gave up before its turn.
+ */
+export function pedidoSinApuro(): RequestInit {
+  return { priority: 'low', signal: AbortSignal.timeout(60_000) };
+}
+
 /** Las voces grabadas llegan normalizadas por Gemini: un poco por encima de la salida común. */
 const VOLUMEN_GRABADA = 1.1;
 
-async function traerDeLaRed(ruta: string): Promise<ArrayBuffer> {
-  const r = await fetch(ruta, { signal: AbortSignal.timeout(15_000) });
+async function traerDeLaRed(ruta: string, sinApuro: boolean): Promise<ArrayBuffer> {
+  const r = await fetch(
+    ruta,
+    sinApuro ? pedidoSinApuro() : { signal: AbortSignal.timeout(15_000) },
+  );
   if (!r.ok) throw new Error(`${ruta}: ${r.status}`);
   return r.arrayBuffer();
 }
@@ -306,8 +319,8 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
   const agendadas = new Set<OscillatorNode>();
   const oyentes = new Set<(activo: boolean) => void>();
 
-  /** Las grabaciones pedidas, en tres tiempos: pedida, bajada (bytes) y lista para sonar. */
-  const pedidas = new Set<string>();
+  /** Las grabaciones pedidas, en tres tiempos: pedida (y si va sin apuro), bajada (bytes) y lista para sonar. */
+  const pedidas = new Map<string, boolean>();
   const bajadas = new Map<string, Promise<ArrayBuffer | null>>();
   const listas = new Map<string, AudioBuffer>();
   const decodificando = new Set<string>();
@@ -321,11 +334,11 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
    */
   function cargar(): void {
     if (roto || !encendido) return;
-    for (const ruta of pedidas) {
+    for (const [ruta, sinApuro] of pedidas) {
       if (!bajadas.has(ruta)) {
         bajadas.set(
           ruta,
-          traer(ruta).catch(() => null),
+          traer(ruta, sinApuro).catch(() => null),
         );
       }
       if (!ctx || listas.has(ruta) || decodificando.has(ruta)) continue;
@@ -558,14 +571,14 @@ export function crearSonido(entorno: EntornoSonido = {}): Sonido {
         }
       });
     },
-    precargar(grabadas) {
-      for (const ruta of grabadas) pedidas.add(ruta);
+    precargar(grabadas, sinApuro = false) {
+      for (const ruta of grabadas) pedidas.set(ruta, sinApuro && (pedidas.get(ruta) ?? true));
       cargar();
     },
     decirGrabada(grabada) {
       cortarGrabaciones();
       if (!grabada || !listo()) return;
-      pedidas.add(grabada);
+      pedidas.set(grabada, false);
       cargar();
       const buffer = listas.get(grabada);
       if (buffer) aSalvo(() => reproducir(buffer));

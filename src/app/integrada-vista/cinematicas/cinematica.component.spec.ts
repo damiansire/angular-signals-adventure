@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 
+import { sonido } from '../../libs/sonido';
+import { EFECTOS_GRABADOS } from '../efectos-grabados-indice';
+import { musicaDeFondo } from '../musica-de-fondo';
+import { MUSICA_GOLPES } from '../musica-emisoras';
 import { hasta } from '../testing/cuadros';
 import { CinematicaComponent, type FinDeCinematica } from './cinematica.component';
 import { cinematicaDe } from './cinematicas-datos';
@@ -22,6 +26,7 @@ describe('CinematicaComponent', () => {
 
   afterEach(() => {
     (document as unknown as Record<string, unknown>)['startViewTransition'] = vtOriginal;
+    musicaDeFondo().callar(0);
   });
 
   /** El texto como se lee: el HTML colapsa los espacios entre palabras, el textContent no. */
@@ -162,6 +167,36 @@ describe('CinematicaComponent', () => {
     const e = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
     document.dispatchEvent(e);
     expect(e.defaultPrevented).toBe(true);
+    fixture.destroy();
+  });
+
+  it('while its theme is on its way, it only asks for what it plays first', async () => {
+    const ctx = new OfflineAudioContext(1, 44_100, 44_100) as unknown as AudioContext;
+    const salida = { ctx, salida: ctx.destination };
+    vi.spyOn(sonido(), 'salida').mockReturnValue(salida);
+    vi.spyOn(sonido(), 'salidaDeMusica').mockReturnValue(salida);
+    const pedidas: string[] = [];
+    let llegaElTema!: () => void;
+    vi.spyOn(window, 'fetch').mockImplementation((ruta) => {
+      pedidas.push(String(ruta));
+      const nada = new Response(null, { status: 404 });
+      return pedidas.length === 1
+        ? new Promise((r) => (llegaElTema = () => r(nada)))
+        : Promise.resolve(nada);
+    });
+    const pidio = (ruta: string): boolean => pedidas.some((p) => p.endsWith(ruta));
+
+    musicaDeFondo().tocar('arco1');
+    const { fixture } = await montar(1);
+    await new Promise((r) => setTimeout(r));
+    expect(pidio(MUSICA_GOLPES.titulo.ruta), 'its title').toBe(true);
+    expect(pidio(MUSICA_GOLPES.cierre.ruta), 'its close').toBe(false);
+    expect(pidio(EFECTOS_GRABADOS.zumbido.ruta), 'the effects of the game').toBe(false);
+
+    llegaElTema();
+    await hasta(() => pidio(MUSICA_GOLPES.cierre.ruta));
+    expect(pidio(MUSICA_GOLPES.cierre.ruta), 'its close, once the theme is here').toBe(true);
+    expect(pidio(EFECTOS_GRABADOS.zumbido.ruta), 'and the effects').toBe(true);
     fixture.destroy();
   });
 });

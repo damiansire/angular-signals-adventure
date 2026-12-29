@@ -43,12 +43,16 @@ function decodificar(ctx: BaseAudioContext, ruta: string): Promise<AudioBuffer> 
 }
 
 /**
- * Downloads and decodes a loop ahead of time, so it can start the moment it is asked for. With the
- * sound off there is no output and nothing is downloaded; a failure is left for `tocarGrabada`.
+ * Downloads and decodes a loop ahead of time, so it can start the moment it is asked for, and settles
+ * once it is ready or will not come. With the sound off there is no output and nothing is downloaded;
+ * a failure is left for `tocarGrabada`.
  */
-export function precargarGrabada(salida: () => SalidaDeAudio | null, ruta: string): void {
+export async function precargarGrabada(
+  salida: () => SalidaDeAudio | null,
+  ruta: string,
+): Promise<void> {
   const s = salida();
-  if (s) decodificar(s.ctx, ruta).catch(() => undefined);
+  if (s) await decodificar(s.ctx, ruta).catch(() => undefined);
 }
 
 /**

@@ -43,8 +43,8 @@ import { PLANOS } from './planos';
 import { queHaceElToque } from '../toque-de-dialogo';
 import { etapaDe } from '../viaje';
 import { crearRadio, etiquetaDeRadio } from '../radio/radio';
-import { precargarGolpesMusicales, tocarGolpeMusical } from '../musica-de-fondo';
-import { precargarEfectos, tocarEfecto } from '../efectos-grabados';
+import { musicaDeFondo, tocarGolpeMusical } from '../musica-de-fondo';
+import { tocarEfecto } from '../efectos-grabados';
 
 export type FinDeCinematica = 'fin' | 'salteada';
 
@@ -380,8 +380,6 @@ export class CinematicaComponent {
     const vt = this.quieta() ? null : iniciarTransicion(raiz, 'cine-vt-abre', mostrar);
     if (!vt) mostrar();
 
-    precargarGolpesMusicales();
-    precargarEfectos();
     tocarGolpeMusical('titulo');
     // Las voces del capítulo se piden con el título: la primera línea entra después de la apertura.
     sonido().precargar(
@@ -390,6 +388,9 @@ export class CinematicaComponent {
         return voz ? [voz.archivo] : [];
       }),
     );
+    // The stings and effects of the whole game, behind the theme if that one is still on its way. The
+    // journey asks for them with its music; at `/cine/N` nobody has put any.
+    musicaDeFondo().pedirLoDeEncima();
     this.corriendo = true;
     this.base = 0;
     this.arranco = performance.now();

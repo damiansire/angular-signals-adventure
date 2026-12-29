@@ -1,4 +1,4 @@
-import { signal, type Signal } from '@angular/core';
+import { signal, untracked, type Signal } from '@angular/core';
 import { sonido, type SalidaDeAudio } from '../libs/sonido';
 import { precargarGolpes, precargarGrabada, tocarGolpe, tocarGrabada } from './musica-grabada';
 import type { Musica } from './musica-del-presentimiento';
@@ -121,12 +121,17 @@ export interface MusicaDeFondo {
   soltar(momento: MomentoMusical, sale?: number): void;
   /** Fades out whatever plays. */
   callar(sale?: number): void;
-  /** Downloads the station a moment would play, so it can come in on cue. */
-  precargar(momento: MomentoMusical): void;
+  /** Downloads the station a moment would play, so it can come in on cue. Settles once it is here. */
+  precargar(momento: MomentoMusical): Promise<void>;
   /** Goes to the next station of the moment playing, remembers it, and crossfades to it. */
   cambiarEmisora(): void;
   /** What the radio shows: `null` while no music plays. */
   readonly enLaRadio: Signal<EnLaRadio | null>;
+}
+
+export interface MusicaConLoDeEncima extends MusicaDeFondo {
+  /** Fetches what sounds over the music, behind the theme if that one is still on its way. */
+  pedirLoDeEncima(): void;
 }
 
 /** Crossfade between two moments, in seconds: long enough to feel like the same world. */
@@ -185,9 +190,9 @@ export function crearMusicaDeFondo(
       if (actual?.momento === momento) callar(sale);
     },
     callar,
-    precargar(momento) {
+    async precargar(momento) {
       const cual = elegida(momento);
-      if (cual) precargar(salida, cual.e.ruta);
+      if (cual) await precargar(salida, cual.e.ruta);
     },
     cambiarEmisora() {
       if (!actual) return;
@@ -207,30 +212,47 @@ function almacenDelNavegador(): Almacen {
   }
 }
 
-let unica: MusicaDeFondo | null = null;
+/**
+ * Whenever music is asked for, what sounds over it is fetched too (`loDeEncima`): a sting that has to
+ * download first arrives after its moment and is skipped. The music has the line to itself, because it
+ * is what has to come in, and the rest follows once it is here or will not come. All together, on a
+ * phone's network the hill's theme arrived seconds after the hill.
+ */
+export function conLoDeEncima(musica: MusicaDeFondo, loDeEncima: () => void): MusicaConLoDeEncima {
+  const bajar = (momento: MomentoMusical): Promise<void> =>
+    musica.precargar(momento).catch(() => undefined);
+  let tema = Promise.resolve();
+  const pedirLoDeEncima = (): void => void tema.then(loDeEncima);
+  return {
+    ...musica,
+    pedirLoDeEncima,
+    tocar(momento) {
+      // The theme already on is not asked for again: nothing would play it, and one that failed took
+      // the line from every scene of its arc.
+      const yaEsta = untracked(musica.enLaRadio)?.momento === momento;
+      musica.tocar(momento);
+      if (!yaEsta) tema = bajar(momento);
+      pedirLoDeEncima();
+    },
+    precargar: (momento) => bajar(momento).then(loDeEncima),
+  };
+}
+
+let unica: MusicaConLoDeEncima | null = null;
 
 /**
  * The app's only background music, over the common sound output. `salida` only counts the first
  * time: every scene plays through the same output.
  */
-export function musicaDeFondo(salida = () => sonido().salidaDeMusica()): MusicaDeFondo {
+export function musicaDeFondo(salida = () => sonido().salidaDeMusica()): MusicaConLoDeEncima {
   if (!unica) {
-    const musica = crearMusicaDeFondo(salida, MUSICA_EMISORAS, almacenDelNavegador());
-    // Whenever music is asked for, the stings get fetched too: one that has to download first
-    // arrives after its moment and is skipped.
-    unica = {
-      ...musica,
-      tocar(momento) {
+    unica = conLoDeEncima(
+      crearMusicaDeFondo(salida, MUSICA_EMISORAS, almacenDelNavegador()),
+      () => {
         precargarGolpesMusicales();
         precargarEfectos();
-        musica.tocar(momento);
       },
-      precargar(momento) {
-        precargarGolpesMusicales();
-        precargarEfectos();
-        musica.precargar(momento);
-      },
-    };
+    );
   }
   return unica;
 }
@@ -247,7 +269,7 @@ export function tocarGolpeMusical(cual: GolpeMusical): void {
 }
 
 /** So the first sting of a scene is not late: they are small and download once. */
-export function precargarGolpesMusicales(): void {
+function precargarGolpesMusicales(): void {
   precargarGolpes(
     sonido().salida(),
     Object.values(MUSICA_GOLPES).map((g) => g.ruta),
