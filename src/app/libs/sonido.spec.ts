@@ -538,6 +538,36 @@ describe('sonido', () => {
         expect(ctx.osciladores.length).toBe(0);
       });
 
+      it('one that fails is asked for again by who needs it, not by every touch', async () => {
+        const { ctx, s, pedidas } = conGrabaciones();
+        s.precargar(['voces/rota.mp3']);
+        s.desbloquear();
+        await asentar();
+        s.desbloquear();
+        s.precargar(['voces/a.mp3']);
+        expect(pedidas, 'a touch, or another voice').toEqual(['voces/rota.mp3', 'voces/a.mp3']);
+        s.decirGrabada('voces/rota.mp3');
+        expect(pedidas.length, 'its own line').toBe(3);
+        await asentar();
+        // Its moment went by: it does not come in late the next time it is asked for.
+        s.decirGrabada('voces/a.mp3');
+        expect(ctx.grabaciones.length).toBe(1);
+      });
+
+      it('conservar lets go of the rest, and what was on its way is dropped when it lands', async () => {
+        const { ctx, s, pedidas } = conGrabaciones();
+        s.desbloquear();
+        s.precargar(['voces/a.mp3', 'voces/b.mp3']);
+        await asentar();
+        s.precargar(['voces/c.mp3']);
+        s.conservar(['voces/a.mp3']);
+        await asentar();
+        for (const v of ['a', 'b', 'c']) s.hablar('cap', 'ahora', 3000, `voces/${v}.mp3`);
+        expect(ctx.grabaciones.length, 'only the one kept is ready').toBe(1);
+        s.precargar(['voces/a.mp3', 'voces/b.mp3']);
+        expect(pedidas).toEqual(['a', 'b', 'c', 'b'].map((v) => `voces/${v}.mp3`));
+      });
+
       it('callar corta la grabación que está sonando', async () => {
         const { ctx, s } = conGrabaciones();
         s.precargar(['voces/a.mp3']);

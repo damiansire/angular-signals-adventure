@@ -805,18 +805,29 @@ describe('IntegradaVistaComponent', () => {
       fixture.destroy();
     });
 
-    it('the voices of the journey go behind the line that is about to sound', async () => {
+    it('a page of the journey asks for its voices and the next one, and lets go of the rest', async () => {
       const fixture = await montar();
       const decir = vi.spyOn(sonido(), 'decirGrabada');
       const precargar = vi.spyOn(sonido(), 'precargar');
-      await abrirEtapa(fixture, 4);
+      const conservar = vi.spyOn(sonido(), 'conservar');
+      /** The pages a list of recordings belongs to: `voces/viaje/viaje-1-2-toca.….mp3` is 1-2. */
+      const paginasDe = (rutas: readonly string[]) => [
+        ...new Set(rutas.map((ruta) => /^voces\/viaje\/viaje-(\d+-\d+)-/.exec(ruta)?.[1])),
+      ];
+      void viaje(fixture).leerEtapa(0, 0);
+      await fixture.whenStable();
 
-      expect(decir).toHaveBeenCalledWith(expect.stringContaining('voces/viaje/'));
-      const tanda = precargar.mock.calls.findIndex(([rutas]) => rutas[0]?.includes('voces/viaje/'));
-      expect(precargar.mock.calls[tanda][1], 'without hurry').toBe(true);
-      expect(decir.mock.invocationCallOrder[0]).toBeLessThan(
-        precargar.mock.invocationCallOrder[tanda],
+      expect(paginasDe([decir.mock.calls[0][0]!])).toEqual(['1-1']);
+      const [estas, luego] = precargar.mock.calls;
+      expect([paginasDe(estas[0]), estas[1] ?? false]).toEqual([['1-1'], false]);
+      expect([paginasDe(luego[0]), luego[1]], 'without hurry').toEqual([['1-2'], true]);
+      expect(decir.mock.invocationCallOrder[0], 'the line first').toBeLessThan(
+        precargar.mock.invocationCallOrder[0],
       );
+
+      viaje(fixture).irAPagina(1);
+      await fixture.whenStable();
+      expect(paginasDe(conservar.mock.lastCall![0])).toEqual(['1-2', '1-3']);
       fixture.destroy();
     });
 

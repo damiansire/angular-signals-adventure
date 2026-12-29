@@ -25,17 +25,10 @@ sobre el build de producción con cambios de otra sesión todavía sin commitear
 
 ## Para investigar antes de decidir
 
-- [ ] **C6. La música decodificada no se libera.** `musica-grabada.ts` guarda cada loop mientras
-      vive el contexto de audio: de 18 a 36 MB cada uno, unos 290 MB sumando los 13 momentos. Esa
-      suma es una estimación: medir primero una partida larga real. Si se confirma, soltar cada loop
-      después de su fade y conservar el actual y el precargado.
-  - Medido el 2026-12-23 decodificando los mp3 en Chromium, sin jugar una partida entera: la
-    emisora de fábrica de los 13 momentos suma 290 MB a 48 kHz (de 18 a 31 MB cada una), y cada
-    cambio de emisora agrega la suya. No se suelta nada: en `/music`, seis temas seguidos dejaron
-    seis buffers vivos después de forzar el recolector (132 MB a 44,1 kHz), y los 15 sumarían 350 MB.
-  - Tampoco se sueltan las voces (`listas`, en `sonido.ts`): las 351 suman otros 207 MB, y las 102
-    del viaje (64 MB) se decodifican juntas al abrir la primera hoja.
-  - Conviene hacerlo como dice arriba. Falta medir la memoria de una partida larga en un celular.
+- [x] **C6. La música decodificada no se libera.** Cerrado el 2026-12-29 (rama `perf/audio-memory`):
+      quedan decodificados los tres últimos bucles y las voces de la página que se lee y la que sigue
+      (una partida del capítulo 1 al fin deja 103 MB vivos, contra 277; los bucles solos, 72 contra 312).
+      Falta medirlo en un teléfono.
 - [ ] **C7. El planeta y la pausa del fondo.** `planeta.component.ts` corre su `rAF` sin parar y no
       consulta la pausa (`pausa-del-fondo.ts`). Decidir si tiene que respetarla.
   - Recomendación (2026-12-23): sí, pero junto con su botón, que ya está pedido en

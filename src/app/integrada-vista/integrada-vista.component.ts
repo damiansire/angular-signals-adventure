@@ -177,6 +177,14 @@ const NOMBRE_EN_LA_HOJA: Readonly<Record<QuienDeLaHoja, string>> = {
   remache: 'Remache',
 };
 
+/** The recordings of the lines of a page of the journey. */
+function vocesDeLaPagina(pagina: PaginaDelManual | undefined): readonly string[] {
+  if (!pagina) return [];
+  return Object.keys(guionDe(pagina.id) ?? {}).flatMap(
+    (momento) => VOCES_GRABADAS[idDeLineaDelViaje(pagina.id, momento)]?.archivo ?? [],
+  );
+}
+
 /** Button texts the code also sets, besides the template. */
 const SIGUIENTE_PAGINA = $localize`Siguiente página`;
 const SEGUIR_EL_VIAJE = $localize`Seguir el viaje`;
@@ -638,7 +646,7 @@ export class IntegradaVistaComponent {
           import('../components-draw/remache/remache.component'),
           import('../signals/level-0-introduction/manual/mano-guia.component'),
           import('./taller/contador-de-monedas.component'),
-        ]);
+        ]).then(() => sonido().precargar(vocesDeLaPagina(paginas[pagina]), true));
       }
       case 'arbol':
         return ARBOL_DE_SIGNAL_SPACE.cargar();
@@ -995,16 +1003,19 @@ export class IntegradaVistaComponent {
   }
 
   /**
-   * Las voces del viaje se piden todas juntas al abrir la primera hoja: pesan poco y así no esperan.
-   * They are a hundred, so they go behind the code of the sheet and the line that is about to sound.
+   * The voices of the page on screen, and behind them the ones of the next: two to five each. Every
+   * other one is let go, also what the prologue and the cinematics said. All the hundred of the journey
+   * together delayed the music of the arc to 16 s after the touch at 1.6 Mbps, instead of 6, and took
+   * 64 MB decoded.
    */
-  private precargarVocesDelViaje(): void {
-    sonido().precargar(
-      Object.values(VOCES_GRABADAS)
-        .map((v) => v.archivo)
-        .filter((a) => a.startsWith('voces/viaje/')),
-      true,
-    );
+  private precargarVocesDeLaHoja(): void {
+    const paginas = this.paginas();
+    const i = this.pagina() ?? 0;
+    const deEsta = vocesDeLaPagina(paginas[i]);
+    const deLaQueSigue = vocesDeLaPagina(paginas[i + 1]);
+    sonido().conservar([...deEsta, ...deLaQueSigue]);
+    sonido().precargar(deEsta);
+    sonido().precargar(deLaQueSigue, true);
   }
 
   /** Cada toque de la pantalla tiene una consecuencia en el cielo: lo miran y una se entera. */
@@ -1248,7 +1259,7 @@ export class IntegradaVistaComponent {
     if (this.libro().concepto !== undefined) {
       untracked(() => {
         this.empezarLaGuia();
-        this.precargarVocesDelViaje();
+        this.precargarVocesDeLaHoja();
         // Llegan volando a la página nueva: venían de irse por la derecha.
         if (previa !== null && i > previa) this.tripulacion()?.llegar();
       });
