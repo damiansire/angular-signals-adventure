@@ -2061,6 +2061,10 @@ Del minijuego de operadores (2026-11-08):
 - [x] (2026-12-21) Lo que apunta a algo que se mueve elige su blanco, no un instante fijo: una línea
       nueva en el guion corre el reloj, y el primer `switchMap` salía por el borde de arriba. Lo prueba
       `prologo-escena.spec.ts` con 60 relojes.
+- [x] (2026-12-29) Una página del libro que no llega, o que se rompe al dibujarse, lo dice y ofrece recargar;
+      sin conexión, dice que la espera. Defecto resuelto: la pantalla se prendía vacía y sin «Siguiente». El
+      aviso aparece recién a 1,5 s: si ya se está recargando sola, no llega a verse. En una etapa del viaje no
+      se tapa nada: se sigue igual (ADR 0014). Mirado en 1920×1055 y 390×844, con y sin red.
 
 ## Cinemáticas de capítulo (que se sienta un juego, no un video)
 

@@ -744,6 +744,20 @@
         </div>
       }
       <div #pantallaDelManual class="subhost" (pointerdown)="tocarLaEtapa($event)"></div>
+      <!-- The book has its "Siguiente" inside the page, so without one the story would wait forever.
+           A stage goes on without it (ADR 0014): there, nothing covers its button. -->
+      @if (paginaFallo() && libro().concepto === undefined) {
+        <div class="boot-fallo" role="alert">
+          @if (paginaFallo() === 'sin-red') {
+            <p class="boot-fallo__texto">{{ textos.sinConexion }}</p>
+          } @else {
+            <p class="boot-fallo__texto">{{ textos.algoFalloAlMontarLaAnimacion }}</p>
+            <button class="boot-fallo__accion" type="button" (click)="recargar()">
+              {{ textos.recargar }}
+            </button>
+          }
+        </div>
+      }
       <!-- The manual's hand points at what Angie asks to touch (J9, ADR 0043): it lives in the
            body, so it scrolls with the page it points at. Deferred, like Remache's face: neither
            is needed before the journey, and the first screen loads lighter. -->
