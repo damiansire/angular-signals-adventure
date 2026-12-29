@@ -20,6 +20,8 @@ async function guardar(pide) {
   const { origin, host } = pide.headers;
   if (!/^(localhost|\d+(\.\d+){3})(:\d+)?$/.test(host ?? '')) return 403;
   if (!origin || new URL(origin).host !== host) return 403;
+  // Or an accent that arrives in two pieces would be lost.
+  pide.setEncoding('utf8');
   let cuerpo = '';
   for await (const t of pide) if ((cuerpo += t).length > 200_000) return 413;
   const ahora = new Date().toISOString(),
