@@ -9,6 +9,7 @@ import {
   PAGINAS,
   PAGINAS_EN,
   PRIMERA_PANTALLA,
+  revisarElPeso,
   rutasConocidas,
   SITIO,
 } from './paginas-compartibles.mjs';
@@ -150,6 +151,14 @@ test('two sources that share a file ask for it once', () => {
     'angie.js',
     'gema.js',
   ]);
+});
+
+test('a first screen that grows past its limit fails, and so does one without a limit', () => {
+  for (const ruta of Object.keys(PRIMERA_PANTALLA)) {
+    assert.doesNotThrow(() => revisarElPeso(ruta, 1), ruta);
+    assert.throws(() => revisarElPeso(ruta, 1_000_000), /kB/, ruta);
+  }
+  assert.throws(() => revisarElPeso('otra', 1), /otra/);
 });
 
 test('every page with a card says what its first screen is, and the files exist', () => {
