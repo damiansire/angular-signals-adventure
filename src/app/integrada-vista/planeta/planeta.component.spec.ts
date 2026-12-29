@@ -67,6 +67,17 @@ describe('PlanetaComponent', () => {
     expect(giro(await abrir('volar'))).toMatch(/^rotate\(0/);
   });
 
+  it('the moon is there at night; by day it is neither drawn nor moved', async () => {
+    const luna = (el: HTMLElement): CSSStyleDeclaration =>
+      el.querySelector<HTMLElement>('.pl__luna')!.style;
+    const deDia = luna(await abrir('regar'));
+    expect([deDia.display, deDia.transform]).toEqual(['none', '']);
+    TestBed.resetTestingModule();
+    const deNoche = luna(await abrir('mirar'));
+    expect(deNoche.display).toBe('block');
+    expect(deNoche.transform).toMatch(/^translate/);
+  });
+
   it('a la mañana la rosa está tapada y el volcán con hollín; más tarde ya los atendió', async () => {
     const estado = (el: HTMLElement) => ({
       tapada: !el.querySelector('.pl__campana--aparte'),

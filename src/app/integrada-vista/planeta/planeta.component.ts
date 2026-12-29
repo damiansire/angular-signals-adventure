@@ -520,14 +520,16 @@ export class PlanetaComponent {
     // is as big as the planet's.
     this.noche().nativeElement.style.display = c.noche > 0 ? 'block' : 'none';
     this.luces().nativeElement.style.display = encendidas > 0 ? 'block' : 'none';
-    opaco(this.luna(), c.noche * (1 - nublado));
-    const astro = (el: ElementRef<HTMLElement>, a: number): void => {
-      const r = (a * Math.PI) / 180;
-      el.nativeElement.style.transform =
+    // Nor the moon, which goes round with the hour: unseen, it was still moved at every frame.
+    const luna = c.noche * (1 - nublado);
+    opaco(this.luna(), luna);
+    this.luna().nativeElement.style.display = luna > 0 ? 'block' : 'none';
+    if (luna > 0) {
+      const r = (c.luna * Math.PI) / 180;
+      this.luna().nativeElement.style.transform =
         `translate(calc(${Math.sin(r).toFixed(4)} * var(--orbita-x)), ` +
         `calc(${(1 - Math.cos(r)).toFixed(4)} * var(--orbita-y)))`;
-    };
-    astro(this.luna(), c.luna);
+    }
     // The clouds are nearer than the sky: they pass slower than the ground, each at its own height.
     this.nubes().forEach((nube, i) => {
       const x = (((grados * 0.5 + i * 47) % 180) / 180) * 1.4 - 0.2;
