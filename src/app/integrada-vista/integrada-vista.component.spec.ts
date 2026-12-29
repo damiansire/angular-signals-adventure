@@ -142,6 +142,22 @@ describe('IntegradaVistaComponent', () => {
       fixture.destroy();
     });
 
+    it('gone, it is not put together on every frame, but only once it has faded', async () => {
+      const fixture = await montar();
+      const colina = fixture.nativeElement.querySelector('.tusi__overlay') as HTMLElement;
+      const dibujada = (): boolean => getComputedStyle(colina).contentVisibility === 'visible';
+      expect(dibujada(), 'in view').toBe(true);
+
+      colina.classList.add('gone');
+      expect(dibujada(), 'fading').toBe(true);
+      for (const a of colina.getAnimations()) a.finish();
+      expect(dibujada(), 'faded').toBe(false);
+
+      colina.classList.remove('gone');
+      expect(dibujada(), 'back').toBe(true);
+      fixture.destroy();
+    });
+
     it('la hoja de una etapa también la tapa', async () => {
       const fixture = await montar();
       const intro = fixture.nativeElement.querySelector('.intro') as HTMLElement;

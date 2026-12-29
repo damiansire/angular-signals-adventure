@@ -21,9 +21,20 @@
   font-family: var(--font-display, system-ui, sans-serif);
   transition: opacity 0.5s;
 }
+/* Faded, it leaves the frame too: paused and at opacity 0, its layers were still put together on
+   every frame that something else moved, a quarter of the cost of each one, for the whole prologue
+   and the whole journey. Only where that can wait for the fade: elsewhere it cut it short. */
 .tusi__overlay.gone {
   opacity: 0;
   pointer-events: none;
+}
+@supports (transition-behavior: allow-discrete) {
+  .tusi__overlay.gone {
+    content-visibility: hidden;
+    transition:
+      opacity 0.5s,
+      content-visibility 0.5s allow-discrete;
+  }
 }
 /* The overlay's loops kept running all session at opacity 0, and the orbitals animate
    offset-distance, which does not composite on the GPU: style cost every frame for nobody. */
@@ -32,12 +43,6 @@
 .intro.intro--fuera *::before,
 .intro.intro--fuera *::after {
   animation-play-state: paused;
-}
-
-/* Paused and at opacity 0 the hill still has its layers put together on every frame that something
-   else moves: a third of the cost of each one while flying over the base, which covers it whole. */
-.stage--tapado .tusi__overlay.gone {
-  content-visibility: hidden;
 }
 
 /* barra inferior: el sonido como toggle amable (no advertencia) */
