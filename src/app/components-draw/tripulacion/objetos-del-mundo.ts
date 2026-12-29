@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { sinMovimiento } from '../../libs/muelle';
 import { el } from '../../libs/svg';
+import { vaiven } from '../../libs/vaiven';
 import { TINTA } from './nave-del-prologo';
 
 /**
@@ -593,25 +594,19 @@ export function dibujarObjeto(
   const dibujo = DIBUJOS[capitulo] ?? caja;
   const cuerpo = el(g, 'g');
   const reaccion = dibujo({ g: cuerpo, defs, id, acento });
-  // Flota apenas, como todo en el mundo: quieto se ve pegado al papel.
-  const flote = gsap.to(cuerpo, {
-    y: -4,
-    duration: 2.4,
-    ease: 'sine.inOut',
-    yoyo: true,
-    repeat: -1,
-    paused: sinMovimiento(),
-  });
+  let flote: Animation | null = null;
   return {
+    // It barely floats, like everything in the world: still, it looks glued to the paper.
     vivo: (si) => {
-      if (si) flote.resume();
-      else flote.pause(0);
+      if (si === (flote !== null)) return;
+      flote?.cancel();
+      flote = si ? vaiven(cuerpo, 'translateY(-4px)', 2400) : null;
     },
     reaccionar: (fuerza = 1) => {
       if (!sinMovimiento()) reaccion(fuerza);
     },
     apagar: () => {
-      flote.kill();
+      flote?.cancel();
       gsap.killTweensOf(cuerpo.querySelectorAll('*'));
       g.replaceChildren();
     },

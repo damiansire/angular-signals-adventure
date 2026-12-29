@@ -116,8 +116,8 @@ export class TripulacionComponent {
   /**
    * The ships' life follows the motion preference, the pause of the bar and whether they are on
    * screen, live. The journey marks the pause with `.fondo-en-pausa` on an ancestor: the classes of
-   * all of them are watched, because this component does not know which screen it lives in. Scrolled
-   * out of view they went on writing some 640 attributes per second for nobody.
+   * all of them are watched, because this component does not know which screen it lives in. No CSS rule
+   * can do it: their loops are not CSS animations. A hidden tab needs nothing, it is not drawn.
    */
   private readonly sincronizarVida = (): void => {
     const svg = this.lienzo().nativeElement;
