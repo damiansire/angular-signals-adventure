@@ -106,6 +106,7 @@ import {
 import { avisoVisto, crearRadio, etiquetaDeRadio, marcarAvisoVisto } from './radio/radio';
 import type { Musica } from './musica-del-presentimiento';
 import { sonido } from '../libs/sonido';
+import { esArchivoDeOtraVersion } from '../libs/version-nueva';
 import { AYUDA_DE_ANGIE } from '../components-atom/manipulable-system/manipulable-system.component';
 
 import { signalsRoutesTree } from '../signals/signals-routes-tree';
@@ -331,6 +332,7 @@ export class IntegradaVistaComponent {
     elRecorridoNoPudoArrancar: $localize`El recorrido no pudo arrancar`,
     algoFalloAlMontarLaAnimacion: $localize`Algo falló al montar la animación del recorrido. Recargar la página suele alcanzar. Si vuelve a pasar, el detalle del error está en la consola del navegador.`,
     recargar: $localize`Recargar`,
+    sinConexion: $localize`Te quedaste sin conexión. Cuando vuelva, la página se recarga sola y sigues con «Continuar».`,
     entrar: $localize`Entrar`,
     lasAventurasDeAngie: $localize`Las aventuras de Angie por el SignalVerso`,
     unaIntroduccionInteractiva: $localize`Una introducción interactiva a los Signals`,
@@ -515,6 +517,12 @@ export class IntegradaVistaComponent {
    * algo roto. Angular no puede renderizar un fallback que nadie declaró.
    */
   readonly bootFallo = signal(false);
+
+  /**
+   * The page that was going to open could not (its file never came, or it threw while drawing itself):
+   * they can reload, or it waits for the network to do it.
+   */
+  protected readonly paginaFallo = signal<'recargar' | 'sin-red' | null>(null);
 
   /** La cinemática en pantalla, si hay una. */
   protected readonly cinematica = signal<Cinematica | null>(null);
@@ -1194,6 +1202,7 @@ export class IntegradaVistaComponent {
     const siguiente = this.paginas()[i + 1];
     const previa = this.paginaPrevia;
     this.paginaPrevia = i;
+    this.paginaFallo.set(null);
     // La primera página del libro entra prendiendo la pantalla, cuando ya está montada.
     const tele =
       previa === null && this.libro().concepto === undefined
@@ -1244,6 +1253,13 @@ export class IntegradaVistaComponent {
         // Con la página a la vista se pide la que sigue: pasar de página no espera a la red.
         if (siguiente) void siguiente.cargar().catch(() => undefined);
         else void this.pedirPorAdelantado(this.paradasTrasElLibro());
+      },
+      (error) => {
+        // Only a file that did not come waits for the network: `version-nueva` reloads when it is back.
+        // For a page that broke nobody else will do it.
+        const espera = esArchivoDeOtraVersion(error) && !navigator.onLine;
+        this.paginaFallo.set(espera ? 'sin-red' : 'recargar');
+        tele?.prender();
       },
     );
     const vigia = this.enc ? vigilarEstampado(host, this.enc) : null;
@@ -1922,16 +1938,23 @@ export class IntegradaVistaComponent {
     // es la `.subhost` de la hoja. Creamos el componente en su propio nodo y lo appendeamos
     // adentro; así `destroy()` solo se lleva el nodo del componente, no la `.subhost`.
     const ref = createComponent(type, { environmentInjector: env });
+    const desmontar = (): void => {
+      this.appRef.detachView(ref.hostView);
+      ref.destroy();
+    };
     host.appendChild(ref.location.nativeElement);
     this.appRef.attachView(ref.hostView);
     // La app es zoneless: montar desde la promesa de la carga no agenda ningún tick, así que la
     // vista recién adjuntada nunca correría su primera CD y quedaría en blanco. Forzamos la
     // detección inicial acá; las interacciones posteriores ya agendan su propio tick.
-    ref.changeDetectorRef.detectChanges();
-    return () => {
-      this.appRef.detachView(ref.hostView);
-      ref.destroy();
-    };
+    try {
+      ref.changeDetectorRef.detectChanges();
+    } catch (error) {
+      // Nobody else can take it down: whoever called never gets `desmontar`.
+      desmontar();
+      throw error;
+    }
+    return desmontar;
   }
 
   /**
@@ -1944,6 +1967,7 @@ export class IntegradaVistaComponent {
     cargar: () => Promise<SubNivelDiferido>,
     lugar: readonly Provider[] = [],
     alMontar: (() => void) | null = null,
+    alFallar: ((error: unknown) => void) | null = null,
   ): { dispose: () => void } {
     let vivo = true;
     let desmontar: (() => void) | null = null;
@@ -1958,7 +1982,10 @@ export class IntegradaVistaComponent {
         if (enc) host.querySelectorAll('*').forEach((e) => e.setAttribute(enc, ''));
         alMontar?.();
       })
-      .catch((error: unknown) => this.errorHandler.handleError(error));
+      .catch((error: unknown) => {
+        this.errorHandler.handleError(error);
+        if (vivo) alFallar?.(error);
+      });
     return {
       dispose: () => {
         vivo = false;

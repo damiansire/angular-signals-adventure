@@ -16,6 +16,18 @@
   color: #201d16;
 }
 
+/* In the book, the page that fails because of a new version reloads on its own: it is gone before this
+   shows. */
+.prologo__manual .boot-fallo {
+  animation: boot-fallo-llega 0.3s 1.5s backwards;
+}
+/* Angular renames the keyframes of each file: the ones of another file would never run. */
+@keyframes boot-fallo-llega {
+  from {
+    opacity: 0;
+  }
+}
+
 .boot-fallo__titulo {
   margin: 0;
   font-size: 1.5rem;

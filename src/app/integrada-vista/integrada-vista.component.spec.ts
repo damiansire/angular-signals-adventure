@@ -4,7 +4,13 @@ import {
   DeferBlockState,
   TestBed,
 } from '@angular/core/testing';
-import { ErrorHandler, provideZonelessChangeDetection } from '@angular/core';
+import {
+  ApplicationRef,
+  ChangeDetectionStrategy,
+  Component,
+  ErrorHandler,
+  provideZonelessChangeDetection,
+} from '@angular/core';
 import { Location } from '@angular/common';
 import { Router, provideRouter } from '@angular/router';
 
@@ -20,6 +26,19 @@ import { parseWhereQuery } from './url-sync';
 import { CLAVE_PARTIDA } from '../libs/partida';
 import { sonido } from '../libs/sonido';
 import { signalsRoutesTree } from '../signals/signals-routes-tree';
+
+/** A page that throws while drawing itself, after having put something on the screen. */
+@Component({
+  selector: 'app-pagina-rota',
+  template: `<p>half a page</p>
+    {{ romper() }}`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PaginaRotaComponent {
+  protected romper(): string {
+    throw new Error('the page broke');
+  }
+}
 
 /**
  * La vista de la ruta `/` es el producto entero, y su boot es imperativo: los gates verificaban que
@@ -59,6 +78,19 @@ describe('IntegradaVistaComponent', () => {
     await fixture.whenStable();
     return fixture.nativeElement.querySelector('.manual-suelto .subhost') as HTMLElement;
   }
+
+  /**
+   * Angular renames the keyframes of each style file, so an animation that asks for the ones of another
+   * file is computed all the same and never runs.
+   */
+  const suAnimacionExiste = (elemento: Element): boolean =>
+    [...document.styleSheets]
+      .flatMap((hoja) => [...hoja.cssRules])
+      .some(
+        (regla) =>
+          regla instanceof CSSKeyframesRule &&
+          regla.name === getComputedStyle(elemento).animationName,
+      );
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -638,6 +670,74 @@ describe('IntegradaVistaComponent', () => {
         fixture.destroy();
       }),
     );
+  });
+
+  describe('a page that fails while it is mounted', () => {
+    const rota = { cargar: () => Promise.resolve({ component: PaginaRotaComponent }) };
+    const callado = () =>
+      vi.spyOn(TestBed.inject(ErrorHandler), 'handleError').mockImplementation(() => undefined);
+
+    it('on a stage leaves nothing behind, and the journey goes on', async () => {
+      const [primera] = signalsRoutesTree[1].subLevels!;
+      vi.spyOn(primera as Required<RouteItem>, 'loadComponent').mockImplementation(rota.cargar);
+      const avisos = callado();
+      const fixture = await montar();
+      const app = TestBed.inject(ApplicationRef);
+      const vistas = app.viewCount;
+
+      const subhost = await abrirEtapa(fixture, 1);
+      await hasta(() => avisos.mock.calls.length > 0);
+      await fixture.whenStable();
+
+      expect(avisos).toHaveBeenCalledExactlyOnceWith(new Error('the page broke'));
+      expect(app.viewCount, 'the broken view is no longer checked').toBe(vistas);
+      expect(subhost.childElementCount).toBe(0);
+      expect(fixture.nativeElement.querySelector('.boot-fallo')).toBeNull();
+      const siguiente = fixture.nativeElement.querySelector(
+        '.manual-suelto .prologo__manual-boton--sigue',
+      ) as HTMLButtonElement;
+      expect(siguiente.disabled).toBe(false);
+      fixture.destroy();
+    });
+
+    describe('in the book, that cannot go on without it', () => {
+      const sinArchivo = {
+        cargar: () =>
+          Promise.reject(new TypeError('Failed to fetch dynamically imported module: /chunk-A.js')),
+      };
+      async function cartelDe(pagina: Pick<PaginaDelManual, 'cargar'>, conRed: boolean) {
+        vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(conRed);
+        const avisos = callado();
+        const fixture = await montar();
+        void viaje(fixture).leerManual([{ ...PAGINAS_DEL_MANUAL[0], ...pagina }]);
+        await hasta(() => avisos.mock.calls.length > 0);
+        await fixture.whenStable();
+        const host: HTMLElement = fixture.nativeElement;
+        return { fixture, cartel: host.querySelector('.prologo__manual .boot-fallo') };
+      }
+
+      it('says so and offers to reload, after a wait in which a new version reloads alone', async () => {
+        const { fixture, cartel } = await cartelDe(rota, true);
+        expect(cartel?.querySelector('button')?.textContent?.trim()).toBe('Recargar');
+        expect(suAnimacionExiste(cartel!)).toBe(true);
+        expect(getComputedStyle(cartel!).animationDelay).toBe('1.5s');
+        fixture.destroy();
+      });
+
+      it('without a connection says that it waits for it, with nothing to press', async () => {
+        const { fixture, cartel } = await cartelDe(sinArchivo, false);
+        expect(cartel?.textContent).toContain('sin conexión');
+        expect(cartel?.querySelector('button')).toBeNull();
+        fixture.destroy();
+      });
+
+      it('offers to reload a page that broke also without a connection: nobody else will', async () => {
+        const { fixture, cartel } = await cartelDe(rota, false);
+        expect(cartel?.textContent).not.toContain('sin conexión');
+        expect(cartel?.querySelector('button')?.textContent?.trim()).toBe('Recargar');
+        fixture.destroy();
+      });
+    });
   });
 
   describe('red de contención del boot', () => {
