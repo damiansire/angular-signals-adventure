@@ -48,6 +48,14 @@ describe('EffectComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('the history says its name once: the browser adds no tooltip with the same words', () => {
+    create();
+    fixture.detectChanges();
+    const historial = (fixture.nativeElement as HTMLElement).querySelector('app-event-history')!;
+    expect(historial.querySelector('h2')?.textContent).toBe('Corridas del effect');
+    expect(historial.hasAttribute('title')).toBe(false);
+  });
+
   it('al inicializar, ambos effects corren su ejecucion inicial', () => {
     create();
     fixture.detectChanges();

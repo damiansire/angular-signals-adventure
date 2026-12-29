@@ -22,6 +22,10 @@ describe('OnCleanupComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('has no tooltip of the browser over the whole demo', () => {
+    expect((fixture.nativeElement as HTMLElement).querySelector('[title]')).toBeNull();
+  });
+
   it('apagar dispara el onCleanup (incrementa cleanups)', () => {
     component.toggle(); // enciende
     fixture.detectChanges();
