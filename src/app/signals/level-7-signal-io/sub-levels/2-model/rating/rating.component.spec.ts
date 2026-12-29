@@ -32,6 +32,14 @@ describe('RatingComponent', () => {
     expect(emitted).toContain(4);
   });
 
+  it('a screen reader hears one star, and two stars', () => {
+    const stars = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')];
+    expect(stars.slice(0, 2).map((b) => b.getAttribute('aria-label'))).toEqual([
+      '1 estrella',
+      '2 estrellas',
+    ]);
+  });
+
   it('el puntaje se ve por forma, no solo por color, y la estrella elegida se anuncia', async () => {
     component.value.set(3);
     fixture.detectChanges();

@@ -30,7 +30,8 @@ export class DebouncedNativoComponent {
     experimentalEnV22: $localize`Experimental en v22. Sin RxJS ni timers.`,
     consulta: $localize`Consulta`,
     escribeRapido: $localize`Escribe rápido…`,
-    busquedas: (cuantas: number) => $localize`${cuantas}:cuantas: búsquedas`,
+    busquedas: (cuantas: number) =>
+      cuantas === 1 ? $localize`1 búsqueda` : $localize`${cuantas}:cuantas: búsquedas`,
   };
 
   readonly closingSystem = DEBOUNCED_NATIVE_SYSTEM;

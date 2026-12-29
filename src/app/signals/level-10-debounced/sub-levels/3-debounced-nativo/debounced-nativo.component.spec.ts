@@ -43,6 +43,17 @@ describe('DebouncedNativoComponent', () => {
   const texto = (selector: string) =>
     (fixture.nativeElement as HTMLElement).querySelector(selector)?.textContent?.trim();
 
+  it('a screen reader hears one search, and two searches', () => {
+    const rotulo = () =>
+      fixture.nativeElement.querySelector('.dbn-searches').getAttribute('aria-label');
+    tipear('h');
+    fixture.detectChanges();
+    expect(rotulo()).toBe('1 búsqueda');
+    tipear('ho');
+    fixture.detectChanges();
+    expect(rotulo()).toBe('2 búsquedas');
+  });
+
   it('arranca estable, con la consulta vacía', () => {
     expect(component.debouncedQuery.status()).toBe('resolved');
     expect(component.debouncedQuery.value()).toBe('');
