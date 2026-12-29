@@ -72,15 +72,15 @@ jobs:
           npx ng build --configuration production,en --stats-json --base-href "$BASE_HREF" & en=$!
           wait $es && wait $en
           cp -r dist/angular-examples-en/browser/en dist/angular-examples/browser/en
-      # Fallback SPA: Pages sirve 404.html ante una ruta desconocida (deep-link o
-      # reload). Copiar el index deja que el router de Angular resuelva la ruta.
-      # Pages only reads the root 404.html: a deep link under en/ is sent to the English index by a
-      # script in src/index.html.
-      - run: cp dist/angular-examples/browser/index.html dist/angular-examples/browser/404.html
       # Deep links that get shared (/music) need a real page with their own preview card: a 404
       # status makes link previews fail, and crawlers do not run the app. It also reads the stats of
       # both builds, to ask for the first screen of each page along with main.
       - run: node scripts/paginas-compartibles.mjs dist/angular-examples/browser
+      # The SPA fallback: Pages serves 404.html for an unknown address, and the router sends it to the
+      # start. After the step above, so it asks for the start along with main like index.html does.
+      # Pages only reads the root 404.html: a deep link under en/ is sent to the English index by a
+      # script in src/index.html.
+      - run: cp dist/angular-examples/browser/index.html dist/angular-examples/browser/404.html
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/angular-examples/browser
