@@ -16,6 +16,21 @@ así que toda página se monta por el mismo camino (`montarDiferido`).
    pantallas.
 2. **Con una página a la vista se pide la siguiente** (`montarPagina`): pasar de página no espera a
    la red. Se pide una sola, la que sigue, y un pedido que falla no rompe nada.
+3. **Con la última página a la vista se pide todo lo que hay hasta la siguiente que se lee**
+   (2026-12-29): el árbol de Signal Space después del manual, la base y el taller si se abren, la
+   cinemática (datos, reproductor y escena) y la hoja con su tripulación y la mano. Un lugar del viaje
+   también se pide entero al llegar, así la hoja baja mientras se mira su cinemática. Qué se pide lo
+   dicen `paradasDe` y `paradasTrasLaHoja` (`viaje.ts`); va de a una cosa por vez, para que la primera
+   tenga la red entera.
+   - Se pide con `import()` y no con `prefetch` en los `@defer`: un `prefetch` no trae los datos ni
+     la escena, y si falla sin `@error` Angular lo informa en el acto, que acá recarga la página
+     (`libs/version-nueva`) en medio de la lectura.
+   - Un pedido por adelantado que falla no se nota en el momento. Chromium y Firefox lo vuelven a pedir
+     al llegar la escena. WebKit (Safari) no, si lo que falló es un archivo que ese módulo importa: el
+     módulo queda roto y, al abrir la escena, la página se recarga en el inicio con la partida guardada.
+     Ya pasaba con la página siguiente (punto 2), y ahora alcanza también a la escena que se estaba
+     pidiendo. El primer pedido que falla corta la lista, así no llega a las que vienen después. Sin
+     conexión desde el principio no pasa: falla el módulo entero, y ese sí se vuelve a pedir.
 
 ## Consecuencias
 

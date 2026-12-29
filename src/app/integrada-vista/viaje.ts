@@ -1,4 +1,7 @@
 import type { RouteItem } from '../interfaces/route-item.interface';
+import { obraDe } from '../libs/la-base';
+import type { LugarDelViaje } from '../libs/partida';
+import { CAPITULO_FINAL, CAPITULO_REVELACION, EPILOGO } from './cinematicas/capitulos';
 import type { PaginaDelManual } from './manual-de-a-bordo';
 
 /**
@@ -117,4 +120,43 @@ export function siguienteEtapa(
     if (subPorConcepto[c] > 0) return { concepto: c, pagina: -1 };
   }
   return { concepto: subPorConcepto.length, pagina: -1 };
+}
+
+/** What the journey shows and comes in downloads of its own; `pagina` is a page with its whole sheet. */
+export type Parada =
+  | { readonly que: 'cinematica'; readonly capitulo: number }
+  | { readonly que: 'pagina'; readonly concepto: number; readonly pagina: number }
+  | { readonly que: 'base' | 'taller' | 'arbol' };
+
+/**
+ * What a place of the journey shows, in order, up to the first page that is read: from there on, the
+ * sheet asks for what follows (ADR 0025).
+ */
+export function paradasDe(
+  lugar: LugarDelViaje,
+  subPorConcepto: readonly number[],
+): readonly Parada[] {
+  const cinematica = (capitulo: number): Parada => ({ que: 'cinematica', capitulo });
+  if (esElFin(lugar, subPorConcepto)) return EPILOGO.slice(-1).map(cinematica);
+  const capitulo = CAPITULO_DE_CONCEPTO[lugar.concepto];
+  if (lugar.concepto >= subPorConcepto.length || capitulo === undefined)
+    return [CAPITULO_REVELACION, CAPITULO_FINAL, ...EPILOGO].map(cinematica);
+  const hoja: Parada = {
+    que: 'pagina',
+    concepto: lugar.concepto,
+    pagina: Math.max(lugar.pagina, 0),
+  };
+  return lugar.pagina < 0 ? [cinematica(capitulo), hoja] : [hoja];
+}
+
+/** What comes after the last page of a stage: its base and the workshop, if they open, and the next place. */
+export function paradasTrasLaHoja(
+  concepto: number,
+  subPorConcepto: readonly number[],
+): readonly Parada[] {
+  return [
+    ...(obraDe(concepto) ? [{ que: 'base' } as const] : []),
+    ...(cierraUnArco(concepto, subPorConcepto) ? [{ que: 'taller' } as const] : []),
+    ...paradasDe(siguienteEtapa(concepto, subPorConcepto), subPorConcepto),
+  ];
 }

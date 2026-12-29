@@ -10,6 +10,8 @@ import {
   finDelViaje,
   lugarDelLink,
   paginasDeEtapa,
+  paradasDe,
+  paradasTrasLaHoja,
   siguienteEtapa,
 } from './viaje';
 import { buildWhereQuery, parseWhereQuery } from './url-sync';
@@ -100,5 +102,26 @@ describe('el viaje', () => {
     expect(finDelViaje(subs)).toEqual({ concepto: 4, pagina: 0 });
     expect(esElFin(finDelViaje(subs), subs)).toBe(true);
     expect(esElFin({ concepto: 1, pagina: 0 }, subs)).toBe(false);
+  });
+
+  describe('what is asked for ahead (ADR 0025)', () => {
+    const subs = signalsRoutesTree.map((c) => c.subLevels?.length ?? 0);
+    const cinematica = (capitulo: number) => ({ que: 'cinematica', capitulo });
+    const hoja = (concepto: number, pagina = 0) => ({ que: 'pagina', concepto, pagina });
+    const cierre = [13, 12, 14, 15].map(cinematica);
+
+    it('the last page of a stage asks for all there is until the next page, in order', () => {
+      expect(paradasTrasLaHoja(0, subs)).toEqual([{ que: 'base' }, cinematica(2), hoja(1)]);
+      expect(paradasTrasLaHoja(3, subs)).toEqual([{ que: 'taller' }, cinematica(5), hoja(4)]);
+      expect(paradasTrasLaHoja(4, subs)).toEqual([cinematica(6), hoja(5)]);
+      expect(paradasTrasLaHoja(10, subs)).toEqual(cierre);
+    });
+
+    it('a place asks for itself, and a cinematic also for the sheet that follows it', () => {
+      expect(paradasDe({ concepto: 0, pagina: -1 }, subs)).toEqual([cinematica(1), hoja(0)]);
+      expect(paradasDe({ concepto: 3, pagina: 1 }, subs)).toEqual([hoja(3, 1)]);
+      expect(paradasDe(siguienteEtapa(10, subs), subs)).toEqual(cierre);
+      expect(paradasDe(finDelViaje(subs), subs)).toEqual([cinematica(15)]);
+    });
   });
 });
