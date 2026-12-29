@@ -46,6 +46,9 @@ describe('BaseComponent', () => {
 
   /** How many times Angular checks the page while `algo` happens. */
   const revisiones = async (algo: () => void): Promise<number> => {
+    // The browser tells the size of the base for the first time in the next frame, and that is a check
+    // of its own: on a slow machine it fell in the middle of the count.
+    for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r));
     let cuenta = 0;
     afterEveryRender({ read: () => cuenta++ }, { injector: TestBed.inject(Injector) });
     await fixture.whenStable();
