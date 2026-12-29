@@ -114,7 +114,6 @@ export class EscenaCostoComponent extends EscenaDelManual {
   private lectura: { propiedad: SVGTextElement; costo: Veredicto } | null = null;
   private pintada: CorridaDelCuadro | null = null;
   private paisaje: SVGGElement | null = null;
-  private vuelo: gsap.core.Tween | null = null;
   private dibujo: gsap.core.Timeline | null = null;
   private vista = 0;
 
@@ -422,18 +421,22 @@ export class EscenaCostoComponent extends EscenaDelManual {
   }
 
   /**
-   * El vuelo según lo que cuesta cada cuadro: barato, el paisaje de corrido; caro, a los tirones.
-   * Sin corrida todavía, la nave vuela tranquila.
+   * The flight, by what each frame costs: cheap, the landscape goes by smoothly; expensive, in jerks.
+   * With no run yet, the ship flies at ease.
    */
   private volar(costo: Costo | null, t = 0): void {
-    this.vuelo?.kill();
     if (this.paisaje && !this.quieta) {
       const saltos = costo ? saltosDelPaisaje(costo) * 2 : 0;
-      this.vuelo = gsap.fromTo(
-        this.paisaje,
-        { x: 0 },
-        { x: -800, duration: 4.8, ease: saltos ? `steps(${saltos})` : 'none', repeat: -1 },
+      const pasa = this.paisaje.animate(
+        { transform: ['none', 'translateX(-800px)'] },
+        {
+          duration: 4800,
+          iterations: Infinity,
+          // The `steps(n)` of GSAP: n jerks, with a rest at each end.
+          easing: saltos ? `steps(${saltos + 1}, jump-none)` : 'linear',
+        },
       );
+      this.repetir(this.paisaje, pasa);
     }
     const nave = this.nave;
     if (!nave) return;

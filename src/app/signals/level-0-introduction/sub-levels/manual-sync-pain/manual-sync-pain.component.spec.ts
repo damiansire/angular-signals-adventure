@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { repitenSinFin } from '../../testing/gsap';
 import { ManualSyncPainComponent } from './manual-sync-pain.component';
 
 describe('ManualSyncPainComponent', () => {
@@ -56,6 +57,23 @@ describe('ManualSyncPainComponent', () => {
       click('.msp-inc');
       expect(etapas()[1].classList).toContain('pm-etapa--ahora');
       expect(etapas()[0].classList).toContain('pm-etapa--hecho');
+    });
+
+    it('what is old twinkles without GSAP repeating anything, until it is up to date', async () => {
+      const titilan = () =>
+        el
+          .getAnimations({ subtree: true })
+          .filter((a) => a.effect?.getComputedTiming().duration === 500);
+      expect(titilan()).toHaveLength(0);
+      click('.msp-inc');
+      await vi.waitFor(() => expect(titilan().length).toBeGreaterThan(0), 5000);
+      expect(repitenSinFin(el)).toBe(0);
+      const viejas = titilan();
+
+      click('.msp-hueco');
+      click('.msp-inc');
+      await vi.waitFor(() => expect(titilan()).toHaveLength(0), 5000);
+      expect(viejas.map((a) => a.playState)).toEqual(viejas.map(() => 'idle'));
     });
 
     it('completar no alcanza: se resuelve al volver a sumar', () => {

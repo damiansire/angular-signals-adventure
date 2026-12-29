@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { gsap } from 'gsap';
+import { repitenSinFin } from '../../testing/gsap';
 import { DomToPixelComponent } from './dom-to-pixel.component';
 
 describe('DomToPixelComponent', () => {
@@ -50,6 +52,38 @@ describe('DomToPixelComponent', () => {
       click('.dtp-hueco');
       expect(hueco()?.textContent).toContain('textContent');
       expect(hueco()?.classList).not.toContain('dtp-hueco--barato');
+    });
+
+    it('its landscape goes by without GSAP repeating anything, and in jerks if it is expensive', async () => {
+      const paisajes = () =>
+        el
+          .getAnimations({ subtree: true })
+          .filter((a) => a.effect?.getComputedTiming().duration === 4800);
+      /** How much of the way it went at each tenth of a second, from 0 to 1. */
+      const camino = (): number[] => {
+        const [pasa] = paisajes();
+        const paisaje = (pasa.effect as KeyframeEffect).target!;
+        pasa.pause();
+        return Array.from({ length: 48 }, (_, k) => {
+          pasa.currentTime = k * 100;
+          return new DOMMatrix(getComputedStyle(paisaje).transform).e / -800;
+        });
+      };
+      const deGsap = (ease: string) =>
+        Array.from({ length: 48 }, (_, k) => expect.closeTo(gsap.parseEase(ease)(k / 48), 3));
+
+      expect(paisajes()).toHaveLength(1);
+      expect(camino()).toEqual(deGsap('none'));
+      const [corrido] = paisajes();
+      click('.dtp-correr');
+      await vi.waitFor(() => expect(paisajes()).not.toContain(corrido), 5000);
+      expect(paisajes()).toHaveLength(1);
+      expect(camino()).toEqual(deGsap('steps(10)'));
+      expect(repitenSinFin(el)).toBe(0);
+
+      const [tironeado] = paisajes();
+      fixture.destroy();
+      expect(tironeado.playState).toBe('idle');
     });
 
     it('antes de correr, la pantalla muestra el pipeline quieto', () => {

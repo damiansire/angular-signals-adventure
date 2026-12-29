@@ -60,6 +60,8 @@ export abstract class EscenaDelManual {
   private readonly pasoDeHoja = inject(VueloDeLaNave);
   private soltarDespegue: (() => void) | null = null;
   private titilan: readonly Animation[] = [];
+  /** The other loops the compositor runs, by what they move. */
+  private readonly loops = new Map<Element, Animation>();
   private haz: SVGPathElement | null = null;
   private degradadoDelHaz: SVGLinearGradientElement | null = null;
 
@@ -90,9 +92,17 @@ export abstract class EscenaDelManual {
     destruir.onDestroy(() => {
       this.soltarDespegue?.();
       this.nave?.apagar();
-      for (const a of this.titilan) a.cancel();
+      // GSAP's context does not know them, and without a drawing to move they would go on.
+      for (const a of [...this.titilan, ...this.loops.values()]) a.cancel();
       this.ctx?.revert();
     });
+  }
+
+  /** What moves `e` without end, instead of what moved it before; `null` leaves it still. */
+  protected repetir(e: Element, loop: Animation | null): void {
+    this.loops.get(e)?.cancel();
+    if (loop) this.loops.set(e, loop);
+    else this.loops.delete(e);
   }
 
   private pantalla(): HTMLElement | null {
