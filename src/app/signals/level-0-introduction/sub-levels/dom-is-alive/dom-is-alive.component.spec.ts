@@ -12,8 +12,10 @@ describe('DomIsAliveComponent', () => {
   /** "Leer": la portada se va con una animación corta y recién después aparece la demo. */
   const leer = async () => {
     click('.pm-leer');
-    await new Promise((listo) => setTimeout(listo, 450));
-    fixture.detectChanges();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(el.querySelector('.pm-portada')).toBeNull();
+    }, 5000);
   };
   const mano = () => (fixture.componentInstance as unknown as { guia: () => string | null }).guia();
   /** Corre la línea y espera a que el valor llegue a su nodo. */
