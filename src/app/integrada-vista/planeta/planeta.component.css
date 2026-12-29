@@ -52,8 +52,10 @@
   to {
     transform: translate(calc(104 * var(--u)), calc(47cqh - var(--suelo) + 92 * var(--u)))
       scale(9.2593);
-    /* When it ends the window covers everything: the world is not drawn behind it. */
+    /* When it ends the window covers everything: the world is not drawn behind it, nor worked out.
+       Only hidden, its stars, fireflies and smoke were still moved at every frame. */
     visibility: hidden;
+    content-visibility: hidden;
   }
 }
 @keyframes pl-camara-aleja {

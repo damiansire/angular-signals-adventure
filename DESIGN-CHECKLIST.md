@@ -144,6 +144,10 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       `interval`: al volver sigue desde donde quedó en vez de cobrar de golpe
       el tiempo inerte (8/2, 2026-09-29). Verificar midiendo (contar logs o
       ticks durante N segundos parado en otro nivel), no leyendo el código.
+- [ ] (2026-12-29) En `/music`, con la ventana de la lluvia o la nieve ya cubriendo todo, el planeta sale del
+      cuadro (`content-visibility: hidden` al final del acercamiento) y vuelve en el primer cuadro del
+      cierre. Defecto resuelto: solo escondido, sus estrellas, sus bichos de luz y el humo seguían
+      moviéndose detrás. Con spec.
 - [ ] Lo que queda tapado no se pinta. Desde 2026-11-12 (ADR 0021) es la colina la que queda
       debajo: mientras una cinemática o la hoja de una etapa ocupan la pantalla, `.intro` lleva
       `intro--fuera` (animaciones en pausa), queda `inert` y su canvas deja de pedir cuadros; vuelve

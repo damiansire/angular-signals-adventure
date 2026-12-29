@@ -196,7 +196,14 @@ describe('PlanetaComponent', () => {
     const boton = el.querySelector<HTMLButtonElement>('.pl__llover')!;
     boton.click();
     await vi.waitFor(() => expect(el.querySelector('.vl__angie .taza')).not.toBeNull(), 9000);
+    // The world is skipped once the window covers it, not while the camera gets near.
+    const camara = el.querySelector('.pl__camara')!;
+    const mundo = (): string => getComputedStyle(camara).contentVisibility;
+    expect(mundo()).toBe('visible');
+    camara.getAnimations().forEach((a) => a.finish());
+    expect(mundo()).toBe('hidden');
     boton.click();
+    await vi.waitFor(() => expect(mundo()).toBe('visible'));
     await vi.waitFor(() => expect(el.querySelector('.vl__angie .taza')).toBeNull(), 4000);
   }, 15_000);
 
