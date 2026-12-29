@@ -581,9 +581,11 @@ const REAL: Readonly<Record<string, CorridaReal>> = {
     let corridas = 0;
     const f = enContexto(() =>
       form(modelo, (r) => {
-        disabled(r.frecuencia, (c) => {
-          corridas++;
-          return posicion === 1 ? c.valueOf(r.automatica) : automatica;
+        disabled(r.frecuencia, {
+          when: (c) => {
+            corridas++;
+            return posicion === 1 ? c.valueOf(r.automatica) : automatica;
+          },
         });
       }),
     );

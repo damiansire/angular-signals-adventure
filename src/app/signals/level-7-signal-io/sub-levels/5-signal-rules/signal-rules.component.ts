@@ -53,10 +53,10 @@ export class SignalRulesComponent {
   readonly panel = form(this.modelo, (r) => {
     min(r.frecuencia, FRECUENCIA_MINIMA);
     max(r.frecuencia, FRECUENCIA_MAXIMA);
-    disabled(r.frecuencia, ({ valueOf }) =>
-      valueOf(r.automatica) ? $localize`La elige el repetidor` : false,
-    );
-    hidden(r.clave, ({ valueOf }) => !valueOf(r.cifrar));
+    disabled(r.frecuencia, {
+      when: ({ valueOf }) => (valueOf(r.automatica) ? $localize`La elige el repetidor` : false),
+    });
+    hidden(r.clave, { when: ({ valueOf }) => !valueOf(r.cifrar) });
     required(r.clave, { message: $localize`Falta la clave` });
     // Reads another field, so moving the dial can break or fix a key nobody touched.
     validate(r.clave, ({ value, valueOf }) =>

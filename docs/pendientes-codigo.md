@@ -87,12 +87,15 @@ cambian lo que enseña una página o cómo se juega. Rutas desde `src/app/signal
       y `Eager`, 7; sin Zone.js, 1 en los dos casos. `desafios-contra-angular.spec.ts` saltea esa
       posición, y es la única. Cambio: mostrar `changeDetection: ChangeDetectionStrategy.Eager` en el
       código, comparar también esa posición y sacar la excepción del README. Esfuerzo: medio.
-- [ ] **C17. Tres detalles del código que se muestra.** Leídos contra los tipos de Angular 22.
+- [ ] **C17. Cuatro detalles del código que se muestra.** Leídos contra los tipos de Angular 22.
       Esfuerzo: chico.
   - `1-input-output`: `output()` no es un signal, es un `OutputEmitterRef`. Decir «`input()` es un
     signal; `output()` avisa al padre».
   - `5-signal-rules`: le pasa un número a `includes`. Envolverlo en `String(…)`, como la demo.
   - `level-6-resource/sub-levels/3-http-resource`: `withFetch()` está deprecado en la 22. Sacarlo.
+  - 7/5 y su desafío: `disabled(ruta, fn)` y `hidden(ruta, fn)` están deprecados; la forma de hoy es
+    `{ when: fn }`, la que ya usa la demo. En `level-7-signal-io/`: `io-systems.ts:125` y `131`, y
+    `sub-levels/5-signal-rules/signal-rules.component.ts:87` y `91`.
 - [ ] **C18. Contraste de dos botones del capítulo 8.** Blanco sobre `bg-teal-600` da 3,74:1 (axe) en
       `1-view-child` y `3-view-children`. Cambio: `bg-teal-700 hover:bg-teal-800`. Esfuerzo: chico.
 - [ ] **C19. La caja de variable, un `<button>` de verdad.** `components-atom/variable-box` es un
