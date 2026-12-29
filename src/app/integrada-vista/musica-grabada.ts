@@ -22,22 +22,48 @@ export interface PistaGrabada {
 const REVISA_MS = 1000;
 
 /** A file is fetched and decoded once per audio context, and reused by every scene that plays it. */
-const decodificadas = new WeakMap<BaseAudioContext, Map<string, Promise<AudioBuffer>>>();
+type Decodificadas = WeakMap<BaseAudioContext, Map<string, Promise<AudioBuffer>>>;
+const loops: Decodificadas = new WeakMap();
+const golpes: Decodificadas = new WeakMap();
 
-function decodificar(ctx: BaseAudioContext, ruta: string): Promise<AudioBuffer> {
+/**
+ * How many loops stay decoded: the one playing, the one asked for ahead and the one before. A minute
+ * of music takes 18 to 31 MB, and the 14 of a whole game added up to 312 (ADR 0032). One that is let
+ * go while it fades out keeps sounding: its source holds the samples.
+ */
+const LOOPS_DECODIFICADOS = 3;
+
+function decodificarLoop(ctx: BaseAudioContext, ruta: string): Promise<AudioBuffer> {
+  const buffer = decodificar(loops, ctx, ruta);
+  const porRuta = loops.get(ctx)!;
+  // The last one asked for is always the last one of the map.
+  porRuta.delete(ruta);
+  porRuta.set(ruta, buffer);
+  for (const vieja of [...porRuta.keys()].slice(0, -LOOPS_DECODIFICADOS)) porRuta.delete(vieja);
+  return buffer;
+}
+
+function decodificar(
+  decodificadas: Decodificadas,
+  ctx: BaseAudioContext,
+  ruta: string,
+): Promise<AudioBuffer> {
   let porRuta = decodificadas.get(ctx);
   if (!porRuta) decodificadas.set(ctx, (porRuta = new Map()));
   let buffer = porRuta.get(ruta);
   if (!buffer) {
-    buffer = fetch(ESTA_VERSION.recursos + ruta, { signal: AbortSignal.timeout(20_000) })
+    const nueva = fetch(ESTA_VERSION.recursos + ruta, { signal: AbortSignal.timeout(20_000) })
       .then((r) => {
         if (!r.ok) throw new Error(`${ruta}: ${r.status}`);
         return r.arrayBuffer();
       })
       .then((datos) => ctx.decodeAudioData(datos));
-    // A failed download is not remembered: the next scene that asks tries again.
-    buffer.catch(() => porRuta.delete(ruta));
-    porRuta.set(ruta, buffer);
+    // A failed download is not remembered: the next scene that asks tries again. Only itself: let go
+    // and asked for again, what the map has under its name is already another download.
+    nueva.catch(() => {
+      if (porRuta.get(ruta) === nueva) porRuta.delete(ruta);
+    });
+    porRuta.set(ruta, (buffer = nueva));
   }
   return buffer;
 }
@@ -52,7 +78,7 @@ export async function precargarGrabada(
   ruta: string,
 ): Promise<void> {
   const s = salida();
-  if (s) await decodificar(s.ctx, ruta).catch(() => undefined);
+  if (s) await decodificarLoop(s.ctx, ruta).catch(() => undefined);
 }
 
 /**
@@ -72,7 +98,7 @@ export function tocarGrabada(
 
   const empezar = async (s: SalidaDeAudio): Promise<void> => {
     try {
-      const buffer = await decodificar(s.ctx, pista.ruta);
+      const buffer = await decodificarLoop(s.ctx, pista.ruta);
       if (apagada) return;
       const { ctx } = s;
       volumen = ctx.createGain();
@@ -230,7 +256,7 @@ export function tocarGolpe(salida: SalidaDeAudio | null, ruta: string, volumen: 
   if (!salida) return;
   const { ctx } = salida;
   const pedido = ctx.currentTime;
-  decodificar(ctx, ruta)
+  decodificar(golpes, ctx, ruta)
     .then((buffer) => {
       // A sting that arrives late has lost its moment.
       if (ctx.currentTime - pedido > MAXIMA_DEMORA_DEL_GOLPE) return;
@@ -251,5 +277,5 @@ const MAXIMA_DEMORA_DEL_GOLPE = 0.6;
 /** Fetches the stings a scene will need, so the first one is not late. With no sound it does nothing. */
 export function precargarGolpes(salida: SalidaDeAudio | null, rutas: readonly string[]): void {
   if (!salida) return;
-  for (const ruta of rutas) decodificar(salida.ctx, ruta).catch(() => undefined);
+  for (const ruta of rutas) decodificar(golpes, salida.ctx, ruta).catch(() => undefined);
 }

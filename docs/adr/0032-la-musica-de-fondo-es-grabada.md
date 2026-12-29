@@ -48,4 +48,8 @@ proyecto suyo, que le gustó.
 - El repositorio suma unos 36 MB de mp3 en `public/musica/` (tres emisoras por momento; los golpes,
   una sola). Cada visita baja solo lo que suena. Cambiar un tema es generar tomas,
   elegir y correr `scripts/musica-emisoras.mjs`, que reescribe `musica-emisoras.ts` (generado).
+- Un minuto de música decodificado ocupa de 18 a 31 MB, y los 14 bucles de una partida sumaban 312.
+  Quedan decodificados los tres últimos que se usaron (2026-12-29): el que suena, el que se pidió por
+  adelantado y el anterior. Un tema que vuelve más tarde se decodifica otra vez, desde la caché del
+  navegador. Los golpes no cuentan y quedan todos.
 - El cómo, paso a paso: [`docs/musica.md`](../musica.md).
