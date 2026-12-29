@@ -1,0 +1,8 @@
+/dist
+/dist-*
+/.angular
+/.vitest
+/node_modules
+# What was played, and the pictures of the headless runs: they stay in the computer that serves the page.
+/partidas
+/capturas
