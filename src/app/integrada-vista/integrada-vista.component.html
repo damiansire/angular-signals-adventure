@@ -20,7 +20,7 @@
                El click además desbloquea el audio (intro-tusi.ts). -->
       <div class="tusi__overlay ini">
         <svg
-          class="ini__paisaje"
+          class="ini__paisaje ini--sin-armar"
           viewBox="0 0 1920 1080"
           preserveAspectRatio="xMidYMax slice"
           aria-hidden="true"
@@ -134,7 +134,7 @@
 
         <!-- La piedra del borde de la loma, donde Angie se sienta a pensar. Dibujada en el mismo
                  lado de 1080 que ella: el borde de arriba está en y = 790, a la altura de sus caderas, bajo sus pies (x = 560). -->
-        <div class="ini__piedra" aria-hidden="true">
+        <div class="ini__piedra ini--sin-armar" aria-hidden="true">
           <svg viewBox="0 0 1080 1080">
             <ellipse
               [attr.cx]="paisaje.sombraDeLaPiedra.cx"
@@ -151,12 +151,12 @@
 
         <!-- Atardecer y penumbra tiñen lo de abajo (multiplicar): la colina queda como silueta
                  en vez de borrarse bajo una cortina. Van antes del sol, que sigue siendo la luz. -->
-        <div class="ini__ocaso" aria-hidden="true"></div>
-        <div class="ini__penumbra" aria-hidden="true"></div>
+        <div class="ini__ocaso ini--sin-armar" aria-hidden="true"></div>
+        <div class="ini__penumbra ini--sin-armar" aria-hidden="true"></div>
 
         <!-- El sol: la luz de la escena sale de ahí, y ahí vuelven las luces de Angie. Respira, y
                  sus rayos se estiran de a uno, en ola, mientras gira despacio. -->
-        <div class="ini__sol" aria-hidden="true">
+        <div class="ini__sol ini--sin-armar" aria-hidden="true">
           <svg class="ini__sol-dibujo" viewBox="-100 -100 200 200">
             <defs>
               <radialGradient id="ini-sol-nucleo" cx="42%" cy="38%" r="70%">
@@ -222,7 +222,7 @@
         </div>
 
         <!-- La noche que llega con la despedida: es el mismo cielo del prólogo. -->
-        <div class="ini__noche" aria-hidden="true">
+        <div class="ini__noche ini--sin-armar" aria-hidden="true">
           <div class="ini__cielo-noche">
             @for (e of paisaje.estrellas; track $index) {
               <span
@@ -239,7 +239,7 @@
 
         <!-- La entrada es la idea de Angie: su lamparita. Un botón real encima del dibujo, así
                  se llega con Tab y tiene nombre, y el llamado de abajo es su etiqueta. -->
-        <div class="ini__angie">
+        <div class="ini__angie ini--sin-armar">
           <span class="ini__aura" aria-hidden="true"></span>
           <app-mascota-viva #angieInicio [vidaPropia]="angieEsperando()" />
           <!-- Al tocarla, antes de irse lo piensa: así la salida es una decisión suya y no
@@ -294,7 +294,7 @@
           ></button>
         </div>
 
-        <div class="ini__texto">
+        <div class="ini__texto ini--sin-armar">
           <!-- Letra por letra para que entren de a una; el lector lee la frase entera. -->
           <p class="ini__titulo">
             <span class="sr-only">{{ textos.lasAventurasDeAngie }}</span>
@@ -320,9 +320,9 @@
           </p>
         </div>
 
-        <div class="ini__luces" aria-hidden="true"></div>
+        <div class="ini__luces ini--sin-armar" aria-hidden="true"></div>
 
-        <div class="tusi__ov-capbar">
+        <div class="tusi__ov-capbar ini--sin-armar">
           <!-- El cursor hace click y la frase se mueve detrás: el mismo gesto del aviso. -->
           <label class="ini__llamado" for="ini-foco">
             <span class="sr-only ini__con-mouse">{{ textos.hazClickParaIniciar }}</span>
@@ -357,7 +357,7 @@
 
         <!-- Sonido y pausa: dos fichas chicas en la esquina libre (el sol ocupa la otra), no una
                  barra al pie que competía con el llamado. Su texto aparece al apuntarlas. -->
-        <div class="ini__ajustes">
+        <div class="ini__ajustes ini--sin-armar">
           <button
             class="tusi__ov-sound"
             data-role="ov-sound"

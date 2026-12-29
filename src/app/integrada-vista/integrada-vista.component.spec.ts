@@ -107,6 +107,23 @@ describe('IntegradaVistaComponent', () => {
     fixture.destroy();
   });
 
+  it('behind the curtain the hill waits out of the layout, every piece of it', () => {
+    // Before the notice arrives: it is the one that brings the pieces in, one by one.
+    const fixture = TestBed.createComponent(IntegradaVistaComponent);
+    fixture.detectChanges();
+    const colina = fixture.nativeElement.querySelector('.tusi__overlay') as HTMLElement;
+    const piezas = [...colina.children].filter(
+      (e) => !e.matches('app-aviso-auriculares, .ini__telon'),
+    );
+    const afuera = (): string[] =>
+      piezas.filter((e) => getComputedStyle(e).display === 'none').map((e) => e.classList[0]);
+    expect(piezas.length).toBeGreaterThan(8);
+    expect(afuera()).toEqual(piezas.map((e) => e.classList[0]));
+    for (const e of piezas) e.classList.remove('ini--sin-armar');
+    expect(afuera()).toEqual([]);
+    fixture.destroy();
+  });
+
   describe('la colina tapada por el viaje', () => {
     it('una cinemática la tapa: deja de animar y de recibir foco, y vuelve al terminar', async () => {
       const fixture = await montar();
@@ -139,6 +156,8 @@ describe('IntegradaVistaComponent', () => {
     const fixture = await montar();
     const host: HTMLElement = fixture.nativeElement;
     const escena = host.querySelector<HTMLElement>('.ini')!;
+    // On the hill by then, with the notice gone.
+    for (const pieza of escena.children) pieza.classList.remove('ini--sin-armar');
     const anillos = [...host.querySelectorAll<HTMLElement>('.ini__radio i')];
     expect(anillos.length).toBe(4);
     const ondas = (): CSSAnimation[] => anillos.flatMap((a) => a.getAnimations() as CSSAnimation[]);
@@ -300,6 +319,27 @@ describe('IntegradaVistaComponent', () => {
       const entrada = animado(host, 'prueba-entrada 10s both');
       await arranco(entrada);
       expect(entrada.playState).toBe('finished');
+      fixture.destroy();
+    });
+
+    it('a loop that starts with the pause on waits at its beginning; one stilled halfway keeps its pose', async () => {
+      const fixture = await montar();
+      const host: HTMLElement = fixture.nativeElement;
+      const caja = host.appendChild(document.createElement('div'));
+      const deAntes = animado(caja, 'prueba-loop 1s linear infinite');
+      deAntes.currentTime = 400;
+      boton(host).click();
+
+      // Like the hill's, laid out once the adventure is chosen: its start event comes late.
+      const nuevo = animado(host, 'prueba-loop 1s linear infinite');
+      nuevo.currentTime = 400;
+      await arranco(nuevo);
+      expect(nuevo.playbackRate).toBe(0);
+      expect(nuevo.currentTime, 'the new one').toBe(0);
+
+      caja.style.animation = 'prueba-entrada 10s both';
+      await arranco(caja.getAnimations()[0]);
+      expect(deAntes.currentTime, 'the one from before').toBe(400);
       fixture.destroy();
     });
 

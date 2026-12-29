@@ -95,6 +95,9 @@ const ENTRA_EL_DICHO_MS = 200;
 /** The breath between the two lines: the reason, and then the offer. */
 const PAUSA_DEL_DICHO_MS = 500;
 
+/** The hill is laid out one piece at a time: at once, it froze a slow phone for half a second. */
+const CADA_PIEZA_MS = 50;
+
 /** Looking at a side again within this, she does not hold it out again: it would be a tic. */
 const RESPIRO_DEL_TIENTO_MS = 1200;
 
@@ -586,6 +589,7 @@ export class AvisoAuricularesComponent {
     }
     this.elegida.set('aventura');
     this.aquietarElCielo();
+    this.armarDeAUna();
     if (conSonido) {
       this.probar();
     } else if (sinMovimiento()) {
@@ -814,6 +818,7 @@ export class AvisoAuricularesComponent {
    * back when the light touches the stone (`aterriza`).
    */
   private caer(): void {
+    this.armarLaColina();
     const escenario = sinMovimiento() ? null : this.escenarioDeLaCaida();
     if (!escenario) {
       this.llegar();
@@ -963,6 +968,24 @@ export class AvisoAuricularesComponent {
     this.soltarLaColina();
     this.momento.set('listo');
     this.llego.emit();
+  }
+
+  /**
+   * The hill waits out of the layout (`ini--sin-armar`) while the menu is up: the notice does not wait
+   * for it, its loops do not run behind, and resuming a game or going to the planet never lays it out.
+   * Only the adventure falls on it. It is laid out from the choice on, still hidden, while the sound is
+   * tried or the planet turns, so the fall finds it ready to measure.
+   */
+  private armarDeAUna(): void {
+    const pieza = this.bajoElAviso.find((el) => el.classList.contains('ini--sin-armar'));
+    if (!pieza) return;
+    pieza.classList.remove('ini--sin-armar');
+    this.luego(CADA_PIEZA_MS, () => this.armarDeAUna());
+  }
+
+  /** Whatever is still missing of the hill, at once. */
+  private armarLaColina(): void {
+    for (const el of this.bajoElAviso) el.classList.remove('ini--sin-armar');
   }
 
   private soltarLaColina(): void {

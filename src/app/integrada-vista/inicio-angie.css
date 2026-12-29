@@ -1230,6 +1230,13 @@
   );
 }
 
+/* Behind the curtain and the notice nobody sees the hill, and its 850 elements were styled and laid
+   out before either could be painted: each piece waits out of the layout until the adventure is
+   chosen (`armarDeAUna`, in aviso-auriculares.component.ts). */
+.ini > .ini--sin-armar {
+  display: none;
+}
+
 /* The curtain while the choice on Angie's planet arrives: its two skies, the day and the night. */
 .ini__telon {
   position: absolute;

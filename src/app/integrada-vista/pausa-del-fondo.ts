@@ -51,7 +51,8 @@ export function initPausaDelFondo(raiz: HTMLElement): PausaDelFondo {
   let pausa = false;
   const frenadas = new Set<Animation>();
 
-  const aquietar = (a: Animation): void => {
+  /** `naciendo`: it starts with the pause already on, and nobody saw it move. */
+  const aquietar = (a: Animation, naciendo = false): void => {
     const efecto = a.effect;
     if (!(a instanceof CSSAnimation) || !(efecto instanceof KeyframeEffect)) return;
     if (efecto.target?.closest(PRIMER_PLANO)) return;
@@ -59,6 +60,8 @@ export function initPausaDelFondo(raiz: HTMLElement): PausaDelFondo {
     // solo. Terminarlo lo dejaría apagado aunque falte contenido por ver.
     if (!(a.timeline instanceof DocumentTimeline)) return;
     if (efecto.getComputedTiming().iterations === Infinity) {
+      // Its start event comes some frames late: stilled there, a ring stayed on halfway open.
+      if (naciendo && !frenadas.has(a)) a.currentTime = 0;
       a.playbackRate = 0;
       frenadas.add(a);
     } else {
@@ -71,7 +74,7 @@ export function initPausaDelFondo(raiz: HTMLElement): PausaDelFondo {
     // La clase va primero: lo que la mira (las naves, Angie, los demos) decide con ella.
     raiz.classList.toggle('fondo-en-pausa', pausa);
     if (pausa) {
-      raiz.getAnimations({ subtree: true }).forEach(aquietar);
+      raiz.getAnimations({ subtree: true }).forEach((a) => aquietar(a));
     } else {
       for (const a of frenadas) a.playbackRate = 1;
       frenadas.clear();
@@ -82,7 +85,7 @@ export function initPausaDelFondo(raiz: HTMLElement): PausaDelFondo {
     if (!pausa || !(e.target instanceof Element)) return;
     // Lo que el CSS canceló durante la pausa no se retiene hasta reanudar.
     for (const a of frenadas) if (a.playState === 'idle') frenadas.delete(a);
-    e.target.getAnimations({ subtree: true }).forEach(aquietar);
+    e.target.getAnimations({ subtree: true }).forEach((a) => aquietar(a, true));
   };
 
   // El navegador frena el rAF de una pestaña oculta, pero no las animaciones CSS: sin esto seguían
