@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { COMO_GSAP, envolver, esperasDeParpadeo, parpadeo, vaiven } from './vaiven';
+import { COMO_GSAP, envolver, esperasDeParpadeo, parpadeo, titilar, vaiven } from './vaiven';
 
 describe('vaiven', () => {
   let svg: SVGSVGElement;
@@ -33,6 +33,15 @@ describe('vaiven', () => {
     expect([0, 500, 1000, 1500, 2000, 3000].map((t) => Math.round(en(a, t).f * 100) / 100)).toEqual(
       [0, -5, -10, -5, 0, -10],
     );
+  });
+
+  it('twinkles between two opacities once its wait is over', () => {
+    const a = titilar(g, 0.8, 0.2, 1000, 500);
+    const opacidad = (t: number): number => {
+      en(a, t);
+      return Math.round(Number(getComputedStyle(g).opacity) * 100) / 100;
+    };
+    expect([0, 500, 1000, 1500, 2500].map(opacidad)).toEqual([1, 0.8, 0.5, 0.2, 0.8]);
   });
 
   it('blinks after each wait, and starts over', () => {

@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PAGINA_DEL_MANUAL } from '../../manual/pagina-del-manual';
 import { VueloDeLaNave } from '../../manual/vuelo-de-la-nave';
+import { repitenSinFin } from '../../testing/gsap';
 import { HtmlToTreeComponent } from './html-to-tree.component';
 import { NODOS } from './html-to-tree.data';
 
@@ -49,6 +50,19 @@ describe('HtmlToTreeComponent', () => {
     expect(el.querySelector('.pm-portada')).toBeNull();
     expect(el.querySelector('.pm-pantalla .htt-codigo')).not.toBeNull();
     expect(el.querySelector('.pm-globo .pm-etapa--ahora')).not.toBeNull();
+  });
+
+  it('its sky twinkles without GSAP repeating anything, and ends with the page', () => {
+    const estrellas = () =>
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => (a.effect as KeyframeEffect).target instanceof SVGCircleElement);
+    expect(estrellas().length).toBeGreaterThan(5);
+    expect(repitenSinFin(el)).toBe(0);
+
+    const antes = estrellas();
+    fixture.destroy();
+    expect(antes.map((a) => a.playState)).toEqual(antes.map(() => 'idle'));
   });
 
   describe('con la portada abierta', () => {

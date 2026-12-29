@@ -24,17 +24,23 @@ export const COMO_GSAP = {
   'back.out(2.5)': 'cubic-bezier(0.3333, 1.8333, 0.6667, 1)',
 } as const;
 
+/** There and back without end, each way in `duration`. */
+const idaYVuelta = (duration: number, delay = 0): KeyframeAnimationOptions => ({
+  duration,
+  delay,
+  direction: 'alternate',
+  iterations: Infinity,
+  easing: COMO_GSAP['sine.inOut'],
+});
+
 /** From where it is drawn to `hasta` and back, without end. Each way takes `ms`. */
 export function vaiven(e: Element, hasta: string, ms: number): Animation {
-  return e.animate(
-    { transform: ['none', hasta] },
-    {
-      duration: ms,
-      direction: 'alternate',
-      iterations: Infinity,
-      easing: COMO_GSAP['sine.inOut'],
-    },
-  );
+  return e.animate({ transform: ['none', hasta] }, idaYVuelta(ms));
+}
+
+/** Its opacity goes from `de` to `a` and back, without end, once `espera` is over. */
+export function titilar(e: Element, de: number, a: number, ms: number, espera = 0): Animation {
+  return e.animate({ opacity: [de, a] }, idaYVuelta(ms, espera));
 }
 
 const CERRAR_MS = 60;

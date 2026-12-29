@@ -4,6 +4,7 @@ import { trazoDelHaz } from './escenas.logica';
 import { azar } from '../../../libs/azar';
 import { sinMovimiento } from '../../../libs/muelle';
 import { el } from '../../../libs/svg';
+import { titilar } from '../../../libs/vaiven';
 import { NaveDelManual, PALETA } from './nave-del-manual';
 import { VueloDeLaNave } from './vuelo-de-la-nave';
 
@@ -58,6 +59,7 @@ export abstract class EscenaDelManual {
   private ctx: gsap.Context | null = null;
   private readonly pasoDeHoja = inject(VueloDeLaNave);
   private soltarDespegue: (() => void) | null = null;
+  private titilan: readonly Animation[] = [];
   private haz: SVGPathElement | null = null;
   private degradadoDelHaz: SVGLinearGradientElement | null = null;
 
@@ -68,7 +70,7 @@ export abstract class EscenaDelManual {
       const render = this.render();
       if (!cielo || !(render instanceof SVGSVGElement)) return;
       this.ctx = gsap.context(() => {
-        pintarCielo(cielo, this.semilla);
+        this.titilan = pintarCielo(cielo, this.semilla);
         const lugar = this.host.querySelector<SVGGElement>('[data-nave]');
         if (lugar) this.nave = new NaveDelManual(lugar);
         this.armarHaz();
@@ -88,6 +90,7 @@ export abstract class EscenaDelManual {
     destruir.onDestroy(() => {
       this.soltarDespegue?.();
       this.nave?.apagar();
+      for (const a of this.titilan) a.cancel();
       this.ctx?.revert();
     });
   }
@@ -266,7 +269,7 @@ export abstract class EscenaDelManual {
  * anomalía, estrellas con semilla, un planeta lejos y la viñeta. Va primero en el SVG, debajo de
  * todo lo que la lámina dibuja.
  */
-function pintarCielo(svg: SVGSVGElement, semilla: number): void {
+function pintarCielo(svg: SVGSVGElement, semilla: number): readonly Animation[] {
   const id = `cielo-${semilla}`;
   // El cielo cubre todo el `viewBox`, que en el escenario es más grande que la lámina.
   const vb = svg.viewBox.baseVal;
@@ -338,18 +341,11 @@ function pintarCielo(svg: SVGSVGElement, semilla: number): void {
     'pointer-events': 'none',
   });
 
-  if (!sinMovimiento()) {
-    titilan.forEach((e, i) =>
-      gsap.to(e, {
-        opacity: 0.15,
-        duration: 0.9 + azar(i) * 1.2,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-        delay: azar(i * 9) * 2,
-      }),
-    );
-  }
+  if (sinMovimiento()) return [];
+  // The compositor runs them: twenty tweens without end kept the page awake while the plate is read.
+  return titilan.map((e, i) =>
+    titilar(e, Number(e.getAttribute('opacity')), 0.15, 900 + azar(i) * 1200, azar(i * 9) * 2000),
+  );
 }
 
 /** Estrellitas que saltan desde un punto: el festejo de un desafío sano. */
