@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, afterEveryRender, Injector } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { conEstablecido, conViajePagado, PARTIDA_VACIA, type Partida } from '../../libs/partida';
 import { signalsRoutesTree } from '../../signals/signals-routes-tree';
@@ -44,6 +44,18 @@ describe('BaseComponent', () => {
     await fixture.whenStable();
   };
 
+  /** How many times Angular checks the page while `algo` happens. */
+  const revisiones = async (algo: () => void): Promise<number> => {
+    let cuenta = 0;
+    afterEveryRender({ read: () => cuenta++ }, { injector: TestBed.inject(Injector) });
+    await fixture.whenStable();
+    cuenta = 0;
+    algo();
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r));
+    return cuenta;
+  };
+
   describe('without movement', () => {
     beforeEach(() => {
       const real = window.matchMedia.bind(window);
@@ -66,6 +78,13 @@ describe('BaseComponent', () => {
       expect(placa(0)).toContain('monedas = signal(21)');
       expect(boton().textContent).toContain('3');
       expect(boton().textContent).not.toContain('fiado');
+    });
+
+    it('moving the pointer does not make Angular check the base', async () => {
+      await abrir(TESORERIA_ENTERA);
+      expect(await revisiones(() => fixture.componentInstance.vistas.set(1))).toBeGreaterThan(0);
+      const mover = new PointerEvent('pointermove', { bubbles: true, clientX: 40 });
+      expect(await revisiones(() => raiz().dispatchEvent(mover))).toBe(0);
     });
 
     it('what was skipped stays dotted, and says how many parts there are', async () => {

@@ -103,7 +103,6 @@ const FORMACION = [
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '(document:pointermove)': 'mirar($event)',
     '(document:pointerdown)': 'tomarElMando($event)',
     '(document:keydown)': 'tomarElMando($event)',
   },
@@ -251,6 +250,10 @@ export class BaseComponent {
   constructor() {
     const destroyRef = inject(DestroyRef);
     const host = (inject(ElementRef) as ElementRef<HTMLElement>).nativeElement;
+    // Not a host listener: Angular would check this view and every one above it on each move of
+    // whoever flies or builds, and only the eyes of the ships change.
+    document.addEventListener('pointermove', this.mirar, { passive: true });
+    destroyRef.onDestroy(() => document.removeEventListener('pointermove', this.mirar));
     afterNextRender(() => {
       const caja = this.lienzo().nativeElement;
       const medir = (): void => {
@@ -315,9 +318,9 @@ export class BaseComponent {
     });
   }
 
-  protected mirar(e: PointerEvent): void {
+  private readonly mirar = (e: PointerEvent): void => {
     for (const n of this.naves) n.mirar(e.clientX, e.clientY);
-  }
+  };
 
   /** Who already wants to fly does not wait for the building: it is finished at once. */
   protected tomarElMando(e: PointerEvent | KeyboardEvent): void {

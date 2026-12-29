@@ -373,6 +373,11 @@ export class PlanetaComponent {
     const idioma = raiz.lang;
     raiz.lang = 'en';
     destroyRef.onDestroy(() => (raiz.lang = idioma));
+    // Not a listener of the template: Angular would check the whole planet on every move, and the
+    // controls only change when they were hidden.
+    this.anfitrion.addEventListener('pointermove', () => this.mostrarControles(), {
+      passive: true,
+    });
     // `?desde=regar` opens the day at that action: to review one without waiting for the lap.
     const parametros = inject(ActivatedRoute).snapshot.queryParamMap;
     const pedida = parametros.get('desde');
