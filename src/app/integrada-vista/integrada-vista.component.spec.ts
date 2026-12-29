@@ -193,6 +193,29 @@ describe('IntegradaVistaComponent', () => {
     fixture.destroy();
   });
 
+  it('with the keyboard, the focus a new route left around the view goes to what there is to do', async () => {
+    const fixture = await montar();
+    const host: HTMLElement = fixture.nativeElement;
+    const contenido = document.createElement('div');
+    contenido.tabIndex = -1;
+    host.replaceWith(contenido);
+    contenido.append(host);
+    const boton = host.appendChild(document.createElement('button'));
+    contenido.focus();
+    expect(document.activeElement).toBe(contenido);
+
+    const vista = fixture.componentInstance as unknown as {
+      conTeclado: boolean;
+      recuperarElFoco(selector: string): void;
+    };
+    vista.conTeclado = true;
+    vista.recuperarElFoco(':scope > button');
+
+    expect(document.activeElement).toBe(boton);
+    fixture.destroy();
+    contenido.remove();
+  });
+
   describe('la colina tapada por el viaje', () => {
     it('una cinemática la tapa: deja de animar y de recibir foco, y vuelve al terminar', async () => {
       const fixture = await montar();
