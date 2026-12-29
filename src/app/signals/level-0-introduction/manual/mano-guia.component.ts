@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { gsap } from 'gsap';
+import '../../../components-draw/gsap-descansa';
 import { sinMovimiento } from '../../../libs/muelle';
 import { COMO_GSAP } from '../../../libs/vaiven';
 import { YEMA, type Apoyo } from './guia.logica';

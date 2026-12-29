@@ -8,6 +8,7 @@ import {
   sinMovimiento,
 } from '../../libs/muelle';
 import { azar } from '../../libs/azar';
+import '../gsap-descansa';
 import { el } from '../../libs/svg';
 import { envolver, esperasDeParpadeo, parpadeo, vaiven } from '../../libs/vaiven';
 import { PALETAS, TINTA, dibujarNave, type NaveDibujada } from './nave-del-prologo';
