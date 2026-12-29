@@ -9,7 +9,8 @@ import { Component, ChangeDetectionStrategy, model } from '@angular/core';
 export class RatingComponent {
   protected readonly textos = {
     puntuacion: $localize`Puntuación`,
-    estrellas: (cuantas: number) => $localize`${cuantas}:cuantas: estrellas`,
+    estrellas: (cuantas: number) =>
+      cuantas === 1 ? $localize`1 estrella` : $localize`${cuantas}:cuantas: estrellas`,
   };
 
   // model() = input + output que habilita el binding two-way [(value)].
