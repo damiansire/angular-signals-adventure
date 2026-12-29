@@ -34,7 +34,8 @@ const OJOS: Partial<Record<Cosa, readonly (readonly [number, number])[]>> = {
       stroke-linejoin="round"
       stroke-linecap="round"
     >
-      @switch (cual()) {
+      @let cosa = cual();
+      @switch (cosa) {
         @case ('platillo') {
           <svg:g transform="rotate(-5)">
             <svg:path d="M-52 -26L-66 8M54 -26L66 12" stroke-width="13" />
@@ -238,6 +239,7 @@ const OJOS: Partial<Record<Cosa, readonly (readonly [number, number])[]>> = {
             </svg:g>
           }
         }
+        @default never;
       }
       @for (o of ojos(); track $index) {
         <svg:g [attr.transform]="giroDeLosOjos()" stroke-width="2.4">

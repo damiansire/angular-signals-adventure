@@ -511,6 +511,8 @@
         fill="none"
       />
       @switch (c.etapa) {
+        <!-- Bare soil: the plot is drawn above. -->
+        @case (0) {}
         @case (1) {
           <g class="pl__brota">
             <path d="M0 -10V-28" stroke="#5aab69" stroke-width="5" stroke-linecap="round" />
@@ -583,9 +585,11 @@
                   transform="translate(26 -18) rotate(-14) scale(.13)"
                 ></g>
               }
+              @default never;
             }
           </g>
         }
+        @default never;
       }
     </g>
   }
