@@ -44,6 +44,15 @@ const UMBRAL_AGARRE = 6;
 
 const GRAVEDAD = 5200;
 
+/**
+ * How near its place a spring of hers is let go to it, so her clock sleeps when nothing is seen to
+ * move: less than a third of a unit of her drawing, a fraction of a pixel on any screen. In units, or
+ * in degrees of a part that reaches 300 units from where it turns. Her whole body turns on her feet,
+ * and its far end is more than 700 away: for it, less. The ones that go from 0 to 1 are not here.
+ */
+const QUIETA_UNA_PARTE = 0.05;
+const QUIETO_EL_CUERPO = 0.015;
+
 /** La primera ocurrencia llega enseguida: es el saludo a quien acaba de llegar a la pantalla. */
 const PRIMERA_OCURRENCIA_MS = 900;
 /** Si la acaban de tocar, espera: un gesto suyo encima del rebote se lee como un tic. */
@@ -252,20 +261,20 @@ export class MascotaVivaComponent {
   // Sentarse no es gelatina: baja y rebota una sola vez, como quien se deja caer despacio.
   private readonly m = {
     sentar: crearMuelle(0, 90, 11),
-    vaiven: crearMuelle(0, 60, 6),
+    vaiven: crearMuelle(0, 60, 6, QUIETA_UNA_PARTE),
     aplastar: crearMuelle(0, 260, 11),
-    giro: crearMuelle(0, 130, 10),
-    torcer: crearMuelle(0, 200, 10),
-    cara: crearMuelle(0, 170, 9),
-    brazoL: crearMuelle(0, 170, 12),
-    brazoR: crearMuelle(0, 170, 12),
-    foco: crearMuelle(0, 70, 6),
-    piernas: crearMuelle(0, 120, 9),
-    x: crearMuelle(0, 90, 13),
-    y: crearMuelle(0, 90, 13),
-    mirarX: crearMuelle(0, 120, 16),
-    mirarY: crearMuelle(0, 120, 16),
-    cejas: crearMuelle(0, 160, 14),
+    giro: crearMuelle(0, 130, 10, QUIETO_EL_CUERPO),
+    torcer: crearMuelle(0, 200, 10, QUIETO_EL_CUERPO),
+    cara: crearMuelle(0, 170, 9, QUIETA_UNA_PARTE),
+    brazoL: crearMuelle(0, 170, 12, QUIETA_UNA_PARTE),
+    brazoR: crearMuelle(0, 170, 12, QUIETA_UNA_PARTE),
+    foco: crearMuelle(0, 70, 6, QUIETA_UNA_PARTE),
+    piernas: crearMuelle(0, 120, 9, QUIETA_UNA_PARTE),
+    x: crearMuelle(0, 90, 13, QUIETA_UNA_PARTE),
+    y: crearMuelle(0, 90, 13, QUIETA_UNA_PARTE),
+    mirarX: crearMuelle(0, 120, 16, QUIETA_UNA_PARTE),
+    mirarY: crearMuelle(0, 120, 16, QUIETA_UNA_PARTE),
+    cejas: crearMuelle(0, 160, 14, QUIETA_UNA_PARTE),
     boca: crearMuelle(0, 220, 14),
     /** Las cejas suben apenas por el lado de adentro y los párpados bajan: la nostalgia. */
     pena: crearMuelle(0, 60, 12),

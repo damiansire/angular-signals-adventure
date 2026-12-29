@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 
+import { motorDeMuelles } from '../../libs/muelle';
 import { MascotaVivaComponent } from './mascota-viva.component';
 
 describe('MascotaVivaComponent', () => {
@@ -171,6 +172,19 @@ describe('MascotaVivaComponent', () => {
       queda.set(target, oldValue);
     }
   });
+
+  it('what is left of a move and cannot be seen does not keep her clock awake', async () => {
+    const mascota = montar().componentInstance;
+    const motor = motorDeMuelles();
+    await vi.waitFor(() => expect(motor.despierto()).toBe(false), 5000);
+    const { foco, giro } = mascota['m'];
+    foco.x = 0.04;
+    giro.x = 0.01;
+    motor.despertar();
+    await cuadros(2);
+    expect(motor.despierto()).toBe(false);
+    expect([foco.x, giro.x]).toEqual([0, 0]);
+  }, 10_000);
 
   it('saludar y saltar se pueden pedir apenas montada', () => {
     const mascota = montar().componentInstance;
