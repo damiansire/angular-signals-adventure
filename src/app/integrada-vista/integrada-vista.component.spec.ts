@@ -124,6 +124,16 @@ describe('IntegradaVistaComponent', () => {
     fixture.destroy();
   });
 
+  it('the bubbles of the hill ask for their font once it is in view, not with the first screen', async () => {
+    const fixture = await montar();
+    const colina = fixture.nativeElement.querySelector('.tusi__overlay') as HTMLElement;
+    const letra = (): string => getComputedStyle(colina.querySelector('.ini__globo')!).fontFamily;
+    expect(letra()).not.toContain('JetBrains Mono');
+    colina.classList.add('ini--revelada');
+    expect(letra()).toContain('JetBrains Mono');
+    fixture.destroy();
+  });
+
   describe('la colina tapada por el viaje', () => {
     it('una cinemática la tapa: deja de animar y de recibir foco, y vuelve al terminar', async () => {
       const fixture = await montar();

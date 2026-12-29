@@ -127,7 +127,6 @@
   top: 50%;
   translate: -4px -50%;
   white-space: nowrap;
-  font-family: var(--mono, ui-monospace, monospace);
   font-size: 0.78rem;
   color: #fff8ec;
   background: #22302ae6;
@@ -138,6 +137,11 @@
   transition:
     opacity 0.16s,
     translate 0.16s;
+}
+/* Its letter once the hill is in view: hidden or not, a text downloads its font, and this one came
+   with the first screen, which does not use it. */
+.ini--revelada .ini__globo {
+  font-family: var(--mono, ui-monospace, monospace);
 }
 .tusi__ov-sound:is(:hover, :focus-visible) .ini__globo {
   opacity: 1;
