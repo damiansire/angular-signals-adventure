@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { azar } from '../../../libs/azar';
 import { sinMovimiento } from '../../../libs/muelle';
 import { el } from '../../../libs/svg';
+import { envolver, esperasDeParpadeo, parpadeo, vaiven } from '../../../libs/vaiven';
 
 /** La nave del capitán, con la paleta que tiene en el prólogo. Sin negro: la tinta tiene tono. */
 export const PALETA = {
@@ -38,16 +39,17 @@ const muelle = (k: number, d: number): Muelle => ({ x: 0, v: 0, k, d });
 let instancias = 0;
 
 /**
- * La nave del capitán como personaje de las láminas del manual: piloto con ojos en tres cuartos,
- * cejas, antena y llama. Cada capa tiene su dueño: `vida` flota sola, `gesto` la mueven las
- * reacciones de la escena (saltos, sustos) y `cuerpo` lo mueven los muelles de los toques, así
- * ninguna pisa a otra.
+ * The captain's ship as a character of the plates of the manual: a pilot with eyes in three quarters,
+ * brows, antenna and flame. Each layer has its owner: `flote` and `balanceo` move on their own,
+ * `gesto` is moved by the reactions of the scene (hops, scares) and `cuerpo` by the springs of the
+ * touches, so none steps on another.
  *
- * Se arma dentro del `<g>` que la escena le da, ya ubicado. La escena la crea dentro de su
- * `gsap.context`, y al revertirlo se apaga todo.
+ * It is built inside the `<g>` the scene gives it, already in its place. The scene creates it inside
+ * its `gsap.context`, and reverting it turns off what GSAP moves; the rest, `apagar`.
  */
 export class NaveDelManual {
-  private readonly vida: SVGGElement;
+  private readonly flote: SVGGElement;
+  private readonly balanceo: SVGGElement;
   private readonly gesto: SVGGElement;
   private readonly cuerpo: SVGGElement;
   private readonly llama: SVGGElement;
@@ -64,7 +66,7 @@ export class NaveDelManual {
   private paciencia = 0;
   private animoActual: Animo = 'tranquila';
   private latiendo = false;
-  private parpadeo: gsap.core.Tween | null = null;
+  private vida: Animation[] = [];
   private readonly quieta = sinMovimiento();
 
   constructor(private readonly padre: SVGGElement) {
@@ -82,8 +84,9 @@ export class NaveDelManual {
     el(fuego, 'stop', { offset: 0.45, 'stop-color': '#f6b562' });
     el(fuego, 'stop', { offset: 1, 'stop-color': '#e2683c', 'stop-opacity': 0 });
 
-    this.vida = el(padre, 'g');
-    this.gesto = el(this.vida, 'g');
+    this.flote = el(padre, 'g');
+    this.balanceo = el(this.flote, 'g');
+    this.gesto = el(this.balanceo, 'g');
     this.cuerpo = el(this.gesto, 'g');
     const c = this.cuerpo;
 
@@ -219,48 +222,26 @@ export class NaveDelManual {
 
     gsap.set(this.parpados, { transformOrigin: '50% 50%' });
     gsap.set(this.cejas, { transformOrigin: '50% 100%' });
-    // La llama se dibuja desde la boca del motor (x = 0) hacia atrás: la boca es el borde DERECHO de
-    // su caja. Con el origen en el izquierdo chisporroteaba desde la punta y se despegaba del motor.
-    gsap.set(this.llama, { transformOrigin: '100% 50%' });
     gsap.set(this.gesto, { svgOrigin: '0 26' });
 
     // Tocarla es lo primero que hace la gente: se sacude, se queja y, si insisten, se harta.
     padre.style.cursor = 'pointer';
     padre.addEventListener('pointerdown', this.alTocar);
 
-    if (!this.quieta) this.vivir();
+    if (!this.quieta) this.vida = this.vivir();
   }
 
-  /** Respira, chisporrotea y parpadea a intervalos irregulares: quieta se ve de cartón. */
-  private vivir(): void {
-    gsap.to(this.vida, { y: -4, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-    gsap.to(this.vida, {
-      rotation: 2,
-      svgOrigin: '0 0',
-      duration: 2.3,
-      ease: 'sine.inOut',
-      yoyo: true,
-      repeat: -1,
-    });
-    gsap.to(this.llama, {
-      scaleX: 0.72,
-      duration: 0.16,
-      ease: 'sine.inOut',
-      yoyo: true,
-      repeat: -1,
-    });
-    const parpadear = (): void => {
-      this.parpadeo = gsap.to(this.parpados, {
-        scaleY: 0.08,
-        duration: 0.06,
-        ease: 'power1.in',
-        yoyo: true,
-        repeat: 1,
-        delay: 1.6 + azar(Date.now() % 997) * 3.4,
-        onComplete: parpadear,
-      });
-    };
-    parpadear();
+  /** It breathes, its flame sputters and it blinks now and then: still, it looks like cardboard. */
+  private vivir(): Animation[] {
+    const esperas = esperasDeParpadeo(Date.now() % 997);
+    return [
+      vaiven(this.flote, 'translateY(-4px)', 1400),
+      vaiven(this.balanceo, 'rotate(2deg)', 2300),
+      // From its 0, which is the mouth of the engine: from anywhere else it came off the ship.
+      vaiven(this.llama, 'scaleX(0.72)', 160),
+      // Inside of what the mood opens and narrows with GSAP.
+      ...this.parpados.map((p) => parpadeo(envolver(p), esperas)),
+    ];
   }
 
   /** Mira hacia un punto de la escena (en las coordenadas del padre de la nave). */
@@ -456,7 +437,7 @@ export class NaveDelManual {
   apagar(): void {
     this.padre.removeEventListener('pointerdown', this.alTocar);
     gsap.ticker.remove(this.latir);
-    this.parpadeo?.kill();
+    for (const a of this.vida) a.cancel();
     gsap.killTweensOf(this.motor);
   }
 }
