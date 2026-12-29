@@ -1,4 +1,9 @@
-import { tocarEnLinea, type PistaEnLinea } from './musica-grabada';
+import {
+  precargarGolpes,
+  precargarGrabada,
+  tocarEnLinea,
+  type PistaEnLinea,
+} from './musica-grabada';
 
 const PISTA: PistaEnLinea = { direccion: 'https://afuera/tema.webm', desde: 180, volumen: 0.3 };
 
@@ -106,5 +111,59 @@ describe('tocarEnLinea', () => {
     musica.apagar();
     vi.advanceTimersByTime(5000);
     expect(crear).not.toHaveBeenCalled();
+  });
+});
+
+describe('the decoded loops', () => {
+  /** What was fetched, in order, with each download settled by hand. */
+  function red() {
+    const pedidas: string[] = [];
+    const fallar: ((e: Error) => void)[] = [];
+    vi.spyOn(window, 'fetch').mockImplementation((ruta) => {
+      pedidas.push(String(ruta));
+      return new Promise((listo, falla) => {
+        fallar.push(falla);
+        if (!String(ruta).includes('lenta')) listo(new Response(new ArrayBuffer(4)));
+      });
+    });
+    const ctx = { decodeAudioData: () => Promise.resolve({} as AudioBuffer) };
+    const salida = () => ({ ctx, salida: {} }) as never;
+    const pedir = (...rutas: string[]) =>
+      Promise.all(rutas.map((ruta) => precargarGrabada(salida, ruta)));
+    return { pedidas, fallar, salida, pedir };
+  }
+
+  it('only the last three used stay: 14 of them were 312 MB', async () => {
+    const { pedidas, pedir } = red();
+    await pedir('a', 'b', 'c');
+    // Used again, it is no longer the oldest.
+    await pedir('a', 'd');
+    expect(pedidas).toEqual(['a', 'b', 'c', 'd']);
+    await pedir('a', 'c', 'd');
+    expect(pedidas, 'still here').toEqual(['a', 'b', 'c', 'd']);
+    await pedir('b');
+    expect(pedidas, 'let go, and asked for again').toEqual(['a', 'b', 'c', 'd', 'b']);
+  });
+
+  it('the stings do not count, and none is let go', async () => {
+    const { pedidas, salida, pedir } = red();
+    const golpes = ['g1', 'g2', 'g3', 'g4'];
+    precargarGolpes(salida(), golpes);
+    await pedir('a', 'b', 'c');
+    precargarGolpes(salida(), golpes);
+    await pedir('a', 'b', 'c');
+    expect(pedidas).toEqual([...golpes, 'a', 'b', 'c']);
+  });
+
+  it('a download let go that fails late does not take the new one with it', async () => {
+    const { pedidas, fallar, pedir } = red();
+    const vieja = pedir('lenta');
+    await pedir('a', 'b', 'c');
+    void pedir('lenta');
+    expect(pedidas).toEqual(['lenta', 'a', 'b', 'c', 'lenta']);
+    fallar[0](new Error('timeout'));
+    await vieja;
+    void pedir('lenta');
+    expect(pedidas.length, 'the second one is still on its way').toBe(5);
   });
 });
