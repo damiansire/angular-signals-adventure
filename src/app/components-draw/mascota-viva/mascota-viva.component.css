@@ -55,10 +55,10 @@
 @keyframes mv-colgada {
   0%,
   100% {
-    rotate: 7deg;
+    transform: rotate(7deg);
   }
   50% {
-    rotate: -7deg;
+    transform: rotate(-7deg);
   }
 }
 
@@ -79,9 +79,14 @@
   }
 }
 
-/* Con vida propia, además de respirar se balancea sobre los pies y los brazos cuelgan y se mecen,
-   cada uno con su período: tres ritmos que no coinciden nunca se leen como un loop. Usan `rotate`
-   suelto, que se suma al `transform` de la respiración en vez de pisarlo. */
+/* With a life of her own she also sways on her feet, and her arms hang and swing, each with its own
+   period: three rhythms that never meet do not read as a loop. All of it in `transform` and one
+   element each: Chromium never takes a lone `rotate`, `scale` or `translate` on an SVG element to the
+   compositor, and works it out again at every frame. */
+.mv__balancea {
+  transform-box: view-box;
+  transform-origin: 560px 920px;
+}
 .mv__alza,
 .mv__bambolea,
 .mv__cuelga {
@@ -97,10 +102,8 @@
 .mv__cuelga {
   transform-origin: 828.71px 623.84px;
 }
-:host(.mv--viva) .mv__respira {
-  animation:
-    mv-respira 3.4s ease-in-out infinite,
-    mv-balancea 5.3s ease-in-out infinite alternate;
+:host(.mv--viva) .mv__balancea {
+  animation: mv-balancea 5.3s ease-in-out infinite alternate;
 }
 :host(.mv--viva) .mv__alza {
   animation: mv-alza 2.9s ease-in-out infinite;
@@ -113,10 +116,10 @@
 }
 /* The idea in this hand: the arm is up, and it sways up there. */
 .mv__cuelga {
-  transition: rotate 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 :host(.mv--lamparita-a-la-derecha) .mv__cuelga {
-  rotate: -72deg;
+  transform: rotate(-72deg);
 }
 :host(.mv--viva.mv--lamparita-a-la-derecha) .mv__cuelga {
   animation-name: mv-cuelga-en-alto;
@@ -124,45 +127,45 @@
 @keyframes mv-cuelga-en-alto {
   0%,
   100% {
-    rotate: -70deg;
+    transform: rotate(-70deg);
   }
   50% {
-    rotate: -77deg;
+    transform: rotate(-77deg);
   }
 }
 @keyframes mv-balancea {
   from {
-    rotate: -1.4deg;
+    transform: rotate(-1.4deg);
   }
   to {
-    rotate: 1.4deg;
+    transform: rotate(1.4deg);
   }
 }
 @keyframes mv-alza {
   0%,
   100% {
-    rotate: 0deg;
+    transform: rotate(0deg);
   }
   50% {
-    rotate: 4deg;
+    transform: rotate(4deg);
   }
 }
 @keyframes mv-bambolea {
   0%,
   100% {
-    rotate: 4deg;
+    transform: rotate(4deg);
   }
   50% {
-    rotate: -5deg;
+    transform: rotate(-5deg);
   }
 }
 @keyframes mv-cuelga {
   0%,
   100% {
-    rotate: 3deg;
+    transform: rotate(3deg);
   }
   50% {
-    rotate: -5deg;
+    transform: rotate(-5deg);
   }
 }
 
@@ -233,6 +236,7 @@
 
 /* Una mascota de una card pre-montada o apagada no gasta en lo que nadie ve. */
 :host-context([inert]) .mv__respira,
+:host-context([inert]) .mv__balancea,
 :host-context([inert]) .mv__parpado,
 :host-context([inert]) .mv__rayos,
 :host-context([inert]) .mv__alza,
@@ -244,7 +248,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mv__respira,
-  :host(.mv--viva) .mv__respira,
+  :host(.mv--viva) .mv__balancea,
   .mv__parpado,
   .mv__rayos,
   :host(.mv--viva) .mv__alza,

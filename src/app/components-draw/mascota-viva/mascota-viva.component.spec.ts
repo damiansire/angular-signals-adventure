@@ -118,6 +118,33 @@ describe('MascotaVivaComponent', () => {
     expect(brazo()).toMatch(/^M/);
   });
 
+  it('alive, nothing in her drawing moves by a lone rotate, scale or translate', () => {
+    // On an SVG element Chromium keeps those off the compositor, and each one costs every frame.
+    const fixture = montar();
+    const raiz: HTMLElement = fixture.nativeElement;
+    fixture.componentInstance.sentarse(true);
+    for (const derecha of [false, true]) {
+      fixture.componentRef.setInput('vidaPropia', true);
+      fixture.componentRef.setInput('lamparitaALaDerecha', derecha);
+      fixture.detectChanges();
+      const bucles = raiz
+        .getAnimations({ subtree: true })
+        .filter((a): a is CSSAnimation => a instanceof CSSAnimation)
+        .map((a) => ({
+          nombre: a.animationName.replace(/^.*(?=mv-)/, ''),
+          mueve: (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k)),
+        }));
+      const nombres = bucles.map((b) => b.nombre);
+      expect(nombres).toContain('mv-balancea');
+      expect(nombres).toContain('mv-colgada');
+      expect(nombres).toContain(derecha ? 'mv-cuelga-en-alto' : 'mv-cuelga');
+      const sueltas = bucles.filter((b) =>
+        ['rotate', 'scale', 'translate'].some((p) => b.mueve.includes(p)),
+      );
+      expect(sueltas).toEqual([]);
+    }
+  });
+
   it('con la lamparita a la derecha, la de la izquierda no se ve y la otra es el mismo dibujo', () => {
     const fixture = montar();
     const raiz: HTMLElement = fixture.nativeElement;
