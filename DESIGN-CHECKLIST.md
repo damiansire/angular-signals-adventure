@@ -130,6 +130,8 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
 - [ ] (2026-11-13) Un átomo con `role="button"` responde a Enter y al espacio. Defecto resuelto:
       `app-variable-box` solo escuchaba `keyup.enter`, y en 3/1 el espacio no hacía nada. El
       `keydown` del espacio se cancela para que no desplace la página. Con spec.
+- [x] (2026-12-29) Un campo con error lo dice: `aria-invalid`, `aria-describedby` y el error con
+      `role="alert"`. Defecto resuelto: en 7/4, 7/5 y 7/6 era un borde rojo y un texto suelto. Con spec.
 
 ## Trabajo de fondo (lo que corre cuando no lo estás mirando)
 
@@ -294,6 +296,9 @@ puede alcanzar" son dos cosas distintas y hay que chequear las dos.
       navegador el viewport mide fracciones de px, y entre `max-width: 760px` y `min-width: 761px`
       (o entre 500 y 501 de alto) no aplicaba ni el viaje angosto ni el ancho. El lado ancho va en
       `760.02px` y `500.02px`; el umbral escrito en este checklist (hasta 760, angosto) no se movió.
+- [x] (2026-12-29) Ningún componente lleva un `title` del navegador que repita lo que ya se lee. Defecto
+      resuelto: los historiales de 2/2, 3/1, 3/2 y 3/3 repetían su título en un globito, y en 9/2 salía
+      código encima de toda la demo.
 
 - [ ] (2026-11-13) Los cuatro grupos de opciones que quedaban sin `aria-pressed` lo llevan: el envío
       de 5/1 y 5/2 y el usuario de 6/1 y 6/2. El elegido se mostraba solo por color.
