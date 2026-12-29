@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
 
 /** Cuánto espera la página siguiente a la nave: si tarda más en montarse, la nave ya está ahí. */
 export const VIGENCIA_DEL_VUELO_MS = 4000;
@@ -9,7 +9,7 @@ export const VIGENCIA_DEL_VUELO_MS = 4000;
  * derecha; y la escena de la página nueva pregunta si la nave llega volando, para traerla desde la
  * izquierda. Así pasar de página se siente como seguir viaje, no como cambiar de pantalla.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class VueloDeLaNave {
   private despegue: (() => Promise<void>) | null = null;
   private partio = Number.NEGATIVE_INFINITY;
