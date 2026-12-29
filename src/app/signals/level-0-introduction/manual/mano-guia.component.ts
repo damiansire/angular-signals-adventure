@@ -10,10 +10,14 @@ import {
 } from '@angular/core';
 import { gsap } from 'gsap';
 import { sinMovimiento } from '../../../libs/muelle';
+import { COMO_GSAP } from '../../../libs/vaiven';
 import { YEMA, type Apoyo } from './guia.logica';
 
 /** Lo que la mano espera para entrar: primero se lee la ley. */
 const DEMORA_DE_ENTRADA_MS = 1200;
+
+/** The pretend tap: the finger goes down, comes up while the wave opens, and rests until the next. */
+const AMAGUE = { baja: 120, sube: 370, seAbrio: 620, ms: 1470 } as const;
 
 export type Punta = Apoyo;
 
@@ -125,7 +129,8 @@ export class ManoGuiaComponent {
   /** Hasta cuándo espera para entrar, en el reloj de `performance.now()`; `null` si no espera. */
   private entraEn: number | null = null;
   private ocupada = false;
-  private amague: gsap.core.Timeline | null = null;
+  /** The pretend tap, that repeats while nobody obeys: the glove's part and the wave's. */
+  private amague: { readonly guante: Animation; readonly onda: Animation } | null = null;
   private viaje: gsap.core.Tween | null = null;
 
   constructor() {
@@ -136,7 +141,7 @@ export class ManoGuiaComponent {
       else this.irse();
     });
     inject(DestroyRef).onDestroy(() => {
-      this.amague?.kill();
+      this.quitarAmague();
       this.viaje?.kill();
       gsap.killTweensOf([
         this.mano().nativeElement,
@@ -152,7 +157,7 @@ export class ManoGuiaComponent {
    */
   tocar(punta: Punta, tocar: () => void): Promise<void> {
     this.ocupada = true;
-    this.amague?.kill();
+    this.dejarDeAmagar();
     this.viaje?.kill();
     const mano = this.mano().nativeElement;
     const guante = this.guante().nativeElement;
@@ -180,6 +185,8 @@ export class ManoGuiaComponent {
       this.entraEn = null;
       this.visible = true;
       tl.to(mano, { x: punta.x, y: punta.y, duration: 0.38, ease: 'power2.inOut' })
+        // The pretend tap covers what GSAP writes on the glove. By now it only had its rest left.
+        .add(() => this.amague?.guante.cancel())
         .to(guante, { scale: 0.86, y: 5, duration: 0.1, ease: 'power2.in' })
         .add(() => {
           tocar();
@@ -199,7 +206,7 @@ export class ManoGuiaComponent {
 
   private ir(punta: Punta): void {
     const mano = this.mano().nativeElement;
-    this.amague?.kill();
+    this.dejarDeAmagar();
     this.viaje?.kill();
     if (sinMovimiento()) {
       gsap.set(mano, { x: punta.x, y: punta.y, autoAlpha: 1 });
@@ -254,7 +261,7 @@ export class ManoGuiaComponent {
   }
 
   private irse(): void {
-    this.amague?.kill();
+    this.dejarDeAmagar();
     this.viaje?.kill();
     if (!this.visible) return;
     this.visible = false;
@@ -271,17 +278,67 @@ export class ManoGuiaComponent {
     });
   }
 
-  /** El toque de mentira: aprieta, deja la onda y espera, como quien muestra dónde. */
+  /**
+   * The pretend tap: it presses, leaves the wave and waits, like who shows where. It may be there for
+   * as long as the page is read, so the compositor runs it: a GSAP timeline kept the page awake.
+   */
   private amagar(): void {
-    const guante = this.guante().nativeElement;
-    this.amague = gsap
-      .timeline({ repeat: -1, repeatDelay: 1.1 })
-      .to(guante, { scale: 0.88, y: 4, duration: 0.12, ease: 'power2.in' })
-      .add(() => this.ondear())
-      .to(guante, { scale: 1, y: 0, duration: 0.25, ease: 'back.out(2.5)' });
+    // The one before may still be in its last rest, if the page moved the target meanwhile: with its
+    // reference lost, nobody could take it off, and it covered the real tap.
+    this.quitarAmague();
+    const { baja, sube, seAbrio, ms } = AMAGUE;
+    const sinFin = { duration: ms, iterations: Infinity };
+    const cerrada = { opacity: 0, transform: 'scale(0.2)' };
+    const abierta = { opacity: 0, transform: 'scale(1.6)' };
+    this.amague = {
+      guante: this.guante().nativeElement.animate(
+        [
+          { transform: 'none', easing: COMO_GSAP['power2.in'] },
+          {
+            transform: 'translateY(4px) scale(0.88)',
+            offset: baja / ms,
+            easing: COMO_GSAP['back.out(2.5)'],
+          },
+          { transform: 'none', offset: sube / ms },
+          { transform: 'none' },
+        ],
+        sinFin,
+      ),
+      onda: this.onda().nativeElement.animate(
+        [
+          cerrada,
+          { ...cerrada, offset: baja / ms },
+          {
+            ...cerrada,
+            opacity: 0.9,
+            offset: baja / ms,
+            easing: COMO_GSAP['power2.out'],
+          },
+          { ...abierta, offset: seAbrio / ms },
+          abierta,
+        ],
+        sinFin,
+      ),
+    };
+  }
+
+  private quitarAmague(): void {
+    this.amague?.guante.cancel();
+    this.amague?.onda.cancel();
+    this.amague = null;
+  }
+
+  /** The tap it is in the middle of ends, and there is no other. Without movement, it is cut. */
+  private dejarDeAmagar(): void {
+    for (const a of this.amague ? [this.amague.guante, this.amague.onda] : []) {
+      const vuelta = a.effect?.getComputedTiming().currentIteration ?? null;
+      if (vuelta === null || sinMovimiento()) a.cancel();
+      else a.effect?.updateTiming({ iterations: vuelta + 1 });
+    }
   }
 
   private ondear(): void {
+    this.amague?.onda.cancel();
     gsap.fromTo(
       this.onda().nativeElement,
       { scale: 0.2, opacity: 0.9 },
