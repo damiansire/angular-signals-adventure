@@ -1,5 +1,5 @@
 import { HttpErrorResponse, HttpEventType, HttpInterceptorFn } from '@angular/common/http';
-import { Injectable, inject, signal } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { finalize, switchMap, tap, timer } from 'rxjs';
 
 /** El código HTTP con el que volvió, o `cancelado` si alguien dejó de esperarlo antes. */
@@ -20,8 +20,11 @@ const VISIBLES = 4;
  */
 export const LATENCIA_MS = 800;
 
-/** Los últimos pedidos que salieron por HttpClient y cómo terminó cada uno. */
-@Injectable()
+/**
+ * The last requests that went out through HttpClient and how each one ended. Its instance is the one
+ * of the demo, provided next to it.
+ */
+@Service({ autoProvided: false })
 export class RedDeLaDemo {
   private enviados = 0;
   private readonly registro = signal<readonly Pedido[]>([]);

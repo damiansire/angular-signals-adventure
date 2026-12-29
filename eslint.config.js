@@ -94,6 +94,7 @@ module.exports = defineConfig([
       "@angular-eslint/prefer-output-emitter-ref": "error",
       "@angular-eslint/prefer-output-readonly": "error",
       "@angular-eslint/no-lifecycle-call": "error",
+      "@angular-eslint/prefer-service-decorator": "error",
     },
   },
   ...fronterasEntreAreas,
