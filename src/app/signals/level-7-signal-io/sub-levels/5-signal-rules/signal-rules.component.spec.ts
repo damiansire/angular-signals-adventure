@@ -75,6 +75,18 @@ describe('SignalRulesComponent', () => {
     expect(error()).toBe('');
   });
 
+  it('the key says to a screen reader that it is wrong, and why', async () => {
+    await tocar(1);
+    expect(clave()!.getAttribute('aria-invalid')).toBe('true');
+    const aviso = host.querySelector(`#${clave()!.getAttribute('aria-describedby')}`);
+    expect(aviso?.getAttribute('role')).toBe('alert');
+    expect(aviso?.textContent?.trim()).toBe('Falta la clave');
+
+    await escribir(clave()!, 'gema');
+    expect(clave()!.getAttribute('aria-invalid')).toBe('false');
+    expect(clave()!.getAttribute('aria-describedby')).toBeNull();
+  });
+
   it('mover el dial rompe y arregla una clave que nadie tocó', async () => {
     await tocar(1);
     await escribir(clave()!, 'x100');

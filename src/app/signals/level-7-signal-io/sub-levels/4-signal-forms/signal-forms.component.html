@@ -12,7 +12,9 @@
         autocomplete="off"
         placeholder="Ana"
         class="sgf-input"
-        [class.sgf-input--mal]="tripulante.nombre().touched() && tripulante.nombre().invalid()"
+        [class.sgf-input--mal]="mal(tripulante.nombre)"
+        [attr.aria-invalid]="mal(tripulante.nombre)"
+        [attr.aria-describedby]="mal(tripulante.nombre) ? 'sgf-nombre-error' : null"
         [formField]="tripulante.nombre"
       />
       <div class="sgf-flags">
@@ -26,10 +28,12 @@
           <code>dirty</code><span class="sr-only">{{ tripulante.nombre().dirty() }}</span>
         </span>
       </div>
-      @if (tripulante.nombre().touched()) {
-        @for (error of tripulante.nombre().errors(); track error.kind) {
-          <p class="sgf-error">{{ error.message }}</p>
-        }
+      @if (mal(tripulante.nombre)) {
+        <div id="sgf-nombre-error" role="alert">
+          @for (error of tripulante.nombre().errors(); track error.kind) {
+            <p class="sgf-error">{{ error.message }}</p>
+          }
+        </div>
       }
     </div>
 
@@ -43,7 +47,9 @@
         autocomplete="off"
         [placeholder]="textos.correoDeEjemplo"
         class="sgf-input"
-        [class.sgf-input--mal]="tripulante.correo().touched() && tripulante.correo().invalid()"
+        [class.sgf-input--mal]="mal(tripulante.correo)"
+        [attr.aria-invalid]="mal(tripulante.correo)"
+        [attr.aria-describedby]="mal(tripulante.correo) ? 'sgf-correo-error' : null"
         [formField]="tripulante.correo"
       />
       <div class="sgf-flags">
@@ -57,10 +63,12 @@
           <code>dirty</code><span class="sr-only">{{ tripulante.correo().dirty() }}</span>
         </span>
       </div>
-      @if (tripulante.correo().touched()) {
-        @for (error of tripulante.correo().errors(); track error.kind) {
-          <p class="sgf-error">{{ error.message }}</p>
-        }
+      @if (mal(tripulante.correo)) {
+        <div id="sgf-correo-error" role="alert">
+          @for (error of tripulante.correo().errors(); track error.kind) {
+            <p class="sgf-error">{{ error.message }}</p>
+          }
+        </div>
       }
     </div>
 

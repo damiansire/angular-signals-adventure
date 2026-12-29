@@ -55,9 +55,11 @@
             type="text"
             autocomplete="off"
             [class.rgl-texto--mal]="panel.clave().invalid()"
+            [attr.aria-invalid]="panel.clave().invalid()"
+            [attr.aria-describedby]="panel.clave().invalid() ? 'rgl-clave-error' : null"
             [formField]="panel.clave"
           />
-          <p class="rgl-nota rgl-nota--error">
+          <p id="rgl-clave-error" class="rgl-nota rgl-nota--error" role="alert">
             @for (error of panel.clave().errors(); track error.kind) {
               <span>{{ error.message }}</span>
             }

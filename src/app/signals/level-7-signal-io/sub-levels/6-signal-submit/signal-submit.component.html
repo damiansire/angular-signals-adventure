@@ -11,7 +11,9 @@
           class="trs-texto"
           type="text"
           autocomplete="off"
-          [class.trs-texto--mal]="transmision.canal().touched() && transmision.canal().invalid()"
+          [class.trs-texto--mal]="mal(transmision.canal)"
+          [attr.aria-invalid]="mal(transmision.canal)"
+          [attr.aria-describedby]="mal(transmision.canal) ? 'trs-canal-error' : null"
           [formField]="transmision.canal"
         />
         <div class="trs-fila">
@@ -27,8 +29,8 @@
               </button>
             }
           </div>
-          <p class="trs-error">
-            @if (transmision.canal().touched()) {
+          <p id="trs-canal-error" class="trs-error" role="alert">
+            @if (mal(transmision.canal)) {
               @for (error of transmision.canal().errors(); track error.kind) {
                 <span>{{ error.message }}</span>
               }
@@ -46,9 +48,9 @@
           class="trs-texto"
           type="text"
           autocomplete="off"
-          [class.trs-texto--mal]="
-            transmision.mensaje().touched() && transmision.mensaje().invalid()
-          "
+          [class.trs-texto--mal]="mal(transmision.mensaje)"
+          [attr.aria-invalid]="mal(transmision.mensaje)"
+          [attr.aria-describedby]="mal(transmision.mensaje) ? 'trs-mensaje-error' : null"
           [formField]="transmision.mensaje"
         />
         <div class="trs-fila trs-fila--envio">
@@ -59,8 +61,8 @@
           >
             <code>submit()</code>
           </button>
-          <p class="trs-error">
-            @if (transmision.mensaje().touched()) {
+          <p id="trs-mensaje-error" class="trs-error" role="alert">
+            @if (mal(transmision.mensaje)) {
               @for (error of transmision.mensaje().errors(); track error.kind) {
                 <span>{{ error.message }}</span>
               }
