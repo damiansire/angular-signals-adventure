@@ -19,18 +19,22 @@ export interface Muelle {
   readonly k: number;
   /** Amortiguación: cuánto frena. Con poca oscila varias veces, y eso es la gelatina. */
   readonly d: number;
+  /** How near its place it counts as there, in its own unit: less than what can be seen. */
+  readonly quieto: number;
 }
 
-export function crearMuelle(x: number, k = 180, d = 16): Muelle {
-  return { x, v: 0, destino: x, k, d };
+/**
+ * Near enough for any unit, also a factor from 0 to 1. A spring that counts pixels or degrees can ask
+ * for more: this small, it keeps the clock awake for moves that nobody sees.
+ */
+const QUIETO = 0.002;
+
+export function crearMuelle(x: number, k = 180, d = 16, quieto = QUIETO): Muelle {
+  return { x, v: 0, destino: x, k, d, quieto };
 }
 
 /** Un cuadro largo (pestaña que vuelve, GC) no puede meterle energía al sistema: el paso se topa. */
 export const PASO_MAXIMO_S = 0.034;
-
-/** Por debajo de esto ya no se ve: el motor puede dormirse. */
-const QUIETO_X = 0.002;
-const QUIETO_V = 0.02;
 
 /**
  * Avanza un muelle `dt` segundos, con Euler semi-implícito y dos sub-pasos: es estable con las
@@ -44,8 +48,9 @@ export function avanzarMuelle(m: Muelle, dt: number): void {
   }
 }
 
+/** Ya no se ve que se mueva: el motor puede dormirse. */
 export function enReposo(m: Muelle): boolean {
-  return Math.abs(m.x - m.destino) < QUIETO_X && Math.abs(m.v) < QUIETO_V;
+  return Math.abs(m.x - m.destino) < m.quieto && Math.abs(m.v) < m.quieto * 10;
 }
 
 /** Lo deja exacto en su destino: sin esto el último cuadro queda a milésimas y nunca es la pose. */

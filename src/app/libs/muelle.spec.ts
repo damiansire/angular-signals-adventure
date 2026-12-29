@@ -55,6 +55,21 @@ describe('muelle', () => {
     expect(Number.isFinite(m.v)).toBe(true);
   });
 
+  it('one that counts in degrees or pixels can ask to rest sooner, and it is still that near', () => {
+    const hastaElReposo = (m: ReturnType<typeof crearMuelle>): number => {
+      m.v = 300;
+      let cuadros = 0;
+      do avanzarMuelle(m, 1 / 60);
+      while (!enReposo(m) && ++cuadros < 1000);
+      return cuadros;
+    };
+    const fino = crearMuelle(0, 70, 6);
+    const grueso = crearMuelle(0, 70, 6, 0.05);
+    expect(hastaElReposo(grueso)).toBeLessThan(hastaElReposo(fino) - 30);
+    expect(Math.abs(grueso.x)).toBeLessThan(0.05);
+    expect(Math.abs(fino.x)).toBeLessThan(0.002);
+  });
+
   it('asentar lo deja exacto en el destino', () => {
     const m = crearMuelle(0);
     m.destino = 5;
