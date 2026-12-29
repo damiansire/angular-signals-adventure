@@ -184,7 +184,11 @@
           <app-estrella-de-angie [va]="va" />
         }
         <div class="pl__angie-cuerpo" [class.pl__angie-cuerpo--agachada]="agachada()">
-          <app-mascota-viva [vidaPropia]="vida()" [conLamparita]="conLamparita()">
+          <app-mascota-viva
+            [vidaPropia]="vida()"
+            [conLamparita]="conLamparita()"
+            [brazosTapados]="taza() !== null"
+          >
             <svg:g mvEnLaMano class="pl__lo-que-lleva">
               @if (abrigo() === 'paraguas') {
                 <!-- Her umbrella, yellow against the grey sky. The stick goes up beside her head, where it

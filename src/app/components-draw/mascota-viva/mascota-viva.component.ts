@@ -168,6 +168,11 @@ export class MascotaVivaComponent {
    */
   readonly lamparitaALaDerecha = input(false);
   /**
+   * What she holds is drawn with both her arms (a cup) and hers are hidden: the hug is neither
+   * measured nor drawn.
+   */
+  readonly brazosTapados = input(false);
+  /**
    * What her face and arms say while she talks (`expresiones.ts`). A change travels on her springs
    * and the parts that come or go fade; the first one she is born with, without travel.
    */
@@ -323,6 +328,10 @@ export class MascotaVivaComponent {
     effect(() => {
       const cara = this.cara();
       untracked(() => this.cambiarExpresion(cara));
+    });
+    // Her arms are seen again: the hug goes where her springs took it meanwhile.
+    effect(() => {
+      if (!this.brazosTapados()) untracked(() => this.nacida && this.pintar());
     });
   }
 
@@ -1088,6 +1097,8 @@ export class MascotaVivaComponent {
   private pintarAbrazo(): void {
     const p = limitar(this.m.abrazo.x, 0, 1);
     this.host.classList.toggle('mv--abraza', p > 0);
+    // Measuring where her hands are makes the browser work the page out in the middle of the frame.
+    if (this.brazosTapados()) return;
     if (p === this.abrazoPintado && (p === 0 || p === 1)) return;
     this.abrazoPintado = p;
     if (p === 0) return;
@@ -1104,7 +1115,7 @@ export class MascotaVivaComponent {
     set(this.elAbrazoLampara(), a.lampara);
   }
 
-  /** Where a free hand is right now, in the hug's drawing. Not drawn (a cup in her hands), as born. */
+  /** Where a free hand is right now, in the hug's drawing. Not drawn, as born. */
   private manoLibre(parte: ElementRef<SVGGElement>, puno: { x: number; y: number }): ManoLibre {
     const suya = parte.nativeElement.getCTM();
     const abrazo = this.elAbrazo().nativeElement.getCTM();

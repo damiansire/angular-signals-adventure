@@ -101,6 +101,22 @@ describe('MascotaVivaComponent', () => {
     vi.restoreAllMocks();
   });
 
+  it('with her arms behind a cup the hug is not measured, and it is drawn once they are seen again', () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    const mide = vi.spyOn(SVGGraphicsElement.prototype, 'getCTM');
+    const fixture = montar();
+    const brazo = (): string | null =>
+      fixture.nativeElement.querySelector('.mv__abrazo-brazo').getAttribute('d');
+    fixture.componentRef.setInput('brazosTapados', true);
+    fixture.detectChanges();
+    fixture.componentInstance.expresar('silencio');
+    expect(mide).not.toHaveBeenCalled();
+    expect(brazo()).toBeNull();
+    fixture.componentRef.setInput('brazosTapados', false);
+    fixture.detectChanges();
+    expect(brazo()).toMatch(/^M/);
+  });
+
   it('con la lamparita a la derecha, la de la izquierda no se ve y la otra es el mismo dibujo', () => {
     const fixture = montar();
     const raiz: HTMLElement = fixture.nativeElement;
