@@ -72,8 +72,11 @@ cambian lo que enseña una página o cómo se juega. Rutas desde `src/app/signal
 - [ ] **C13. 7/6 borra lo que se escribe mientras transmite.** En `6-signal-submit`, los campos se
       pueden editar durante el envío. Reproducido en el navegador: enviar «hola» por alfa y, antes de
       que llegue, pasar a eco y escribir otro mensaje; llega «hola» y `reset()` borra el segundo.
-      Cambio: `[readonly]="transmision().submitting()"` en `#trs-canal` y `#trs-mensaje`. Esfuerzo:
-      chico.
+      Cambio: `readonly(t, { when: ({ state }) => state.submitting() })` en el schema de
+      `transmision`: una línea para los dos campos, y el template no cambia. Enlazar `[readonly]` en
+      el `<input>` no compila, porque con `[formField]` lo maneja el campo (NG8022). Probado en
+      Angular 22.3 el 2026-12-29: los dos campos quedan de solo lectura mientras viaja y vuelven al
+      llegar. Esfuerzo: chico.
 - [ ] **C14. 7/6 dice que `submit()` retiene lo no verificado.** Por defecto no lo hace:
       `ignoreValidators` vale `'pending'`, como enseña el desafío de la misma página. Leído en
       `@angular/forms` 22. Cambio: «`'none'` retiene lo no verificado». Esfuerzo: chico.
