@@ -35,32 +35,16 @@
           <svg class="vuelo__parcela" viewBox="-90 -50 180 70">
             @for (m of p.matas; track $index) {
               <path
-                [attr.transform]="
-                  'rotate(' +
-                  (m.angulo - p.centro) +
-                  ' 0 ' +
-                  radio +
-                  ') translate(0 ' +
-                  -m.alza +
-                  ')'
-                "
+                [attr.transform]="`rotate(${m.angulo - p.centro} 0 ${radio}) translate(0 ${-m.alza})`"
                 [attr.d]="m.d"
                 [attr.fill]="m.clara ? '#7cc08a' : '#3f8f6c'"
               />
             }
             @for (f of p.flores; track $index) {
               <g
-                [attr.transform]="
-                  'rotate(' +
-                  (f.angulo - p.centro) +
-                  ' 0 ' +
-                  radio +
-                  ') translate(0 ' +
-                  -f.alza +
-                  ')'
-                "
+                [attr.transform]="`rotate(${f.angulo - p.centro} 0 ${radio}) translate(0 ${-f.alza})`"
               >
-                <path [attr.d]="'M0 4V' + -f.alto" stroke="#3f8f6c" stroke-width="3" />
+                <path [attr.d]="`M0 4V${-f.alto}`" stroke="#3f8f6c" stroke-width="3" />
                 <circle [attr.cy]="-f.alto" r="6" [attr.fill]="f.color" />
                 <circle [attr.cy]="-f.alto" r="2.4" fill="#e9a52c" />
               </g>
@@ -70,7 +54,7 @@
       }
     </div>
     <i class="vuelo__disco vuelo__disco--tinta"><b></b></i>
-    <i class="vuelo__disco"><b [style.--verde]="verde() * 100 + '%'"></b></i>
+    <i class="vuelo__disco"><b [style.--verde]="`${verde() * 100}%`"></b></i>
     <div #suelo class="vuelo__suelo">
       @for (c of crateres; track $index) {
         <i
@@ -158,7 +142,7 @@
               <div class="base__codigo">
                 <code>
                   @for (t of codigo()[o.id]; track $index) {
-                    <span [class]="'tk-' + t.tipo">{{ t.texto }}</span>
+                    <span [class]="`tk-${t.tipo}`">{{ t.texto }}</span>
                   }
                 </code>
                 @if (o.id === 'mercado') {
@@ -180,7 +164,7 @@
           <path [attr.d]="hecho.cerros" [attr.fill]="tierra()" />
           <path [attr.d]="hecho.lagos" fill="#5fbccb" />
           <g stroke="#2b1b33" stroke-width="7" stroke-linejoin="round">
-            <g [attr.transform]="'rotate(' + angulos.remache + ' 0 900)'">
+            <g [attr.transform]="`rotate(${angulos.remache} 0 900)`">
               <path
                 d="M-118 -60C-118 -100 -90 -118 -60 -118H96C122 -118 134 -96 134 -60S122 -8 96 -8H-70C-100 -8 -118 -26 -118 -60Z"
                 fill="#d99a45"
@@ -188,16 +172,12 @@
               <path d="M-116 -56H134V-40H-116Z" fill="#5fae9f" stroke="none" />
               <ellipse cx="-78" cy="-104" rx="38" ry="24" fill="#8fb3b0" />
             </g>
-            <g [attr.transform]="'rotate(' + angulos.bandera + ' 0 900)'">
+            <g [attr.transform]="`rotate(${angulos.bandera} 0 900)`">
               <path d="M0 4V-118" stroke="#efe3c8" stroke-width="9" />
               <path d="M3 -118H64V-78H3Z" fill="#ffcf5a" />
             </g>
             @for (c of hecho.casas; track c.angulo) {
-              <g
-                [attr.transform]="
-                  'rotate(' + c.angulo + ' 0 900) translate(0 ' + (-c.y - c.alto) + ')'
-                "
-              >
+              <g [attr.transform]="`rotate(${c.angulo} 0 900) translate(0 ${-c.y - c.alto})`">
                 <rect
                   [attr.x]="-c.ancho / 2"
                   [attr.width]="c.ancho"
@@ -205,21 +185,13 @@
                   fill="#fdf1e2"
                 />
                 <path
-                  [attr.d]="
-                    'M' +
-                    (-c.ancho / 2 - 16) +
-                    ' 4Q0 -' +
-                    (90 + c.ancho * 0.3) +
-                    ' ' +
-                    (c.ancho / 2 + 16) +
-                    ' 4Z'
-                  "
+                  [attr.d]="`M${-c.ancho / 2 - 16} 4Q0 -${90 + c.ancho * 0.3} ${c.ancho / 2 + 16} 4Z`"
                   [attr.fill]="techos[c.estilo]"
                 />
               </g>
             }
             @for (o of obras(); track o.id) {
-              <g [attr.transform]="'rotate(' + o.angulo + ' 0 900)'">
+              <g [attr.transform]="`rotate(${o.angulo} 0 900)`">
                 @switch (o.id) {
                   @case ('tesoreria') {
                     <path d="M-98 8V-34H98V8Z" fill="#dccaa2" />
@@ -306,7 +278,7 @@
       <div #suelo class="vuelo__suelo vuelo__suelo--lejos" data-lejos="si">
         <svg class="vuelo__postal" viewBox="-940 -280 1880 2160">
           @for (c of hayAlla(); track c.angulo) {
-            <g [attr.transform]="'rotate(' + c.angulo + ' 0 750)'">
+            <g [attr.transform]="`rotate(${c.angulo} 0 750)`">
               <g
                 app-cosa
                 [deLejos]="true"

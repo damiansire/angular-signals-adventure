@@ -14,7 +14,7 @@
   [class.base--sale]="saliendo()"
   [class.base--reaparece]="reaparece()"
   [class.base--ya-construida]="yaConstruida()"
-  [attr.inert]="construyendo() ? '' : null"
+  [inert]="construyendo()"
   aria-labelledby="base-titulo"
 >
   <!-- Once the building stands the ship is theirs (docs/historia/propuesta-volar-entre-planetas.md).
@@ -50,7 +50,7 @@
     #lienzo
     class="base__escena"
     [class.base__escena--vacia]="enVuelo()"
-    [style.--baja]="escena().vista.alto + 'px'"
+    [style.--baja]="`${escena().vista.alto}px`"
   >
     @if (!enVuelo() && !tapada()) {
       <div class="base__cielo" aria-hidden="true">
@@ -69,15 +69,11 @@
         <defs #defs></defs>
         <g
           class="base__planeta"
-          [style.transform-origin]="'0 ' + radio + 'px'"
-          [style.transform]="'rotate(' + escena().giro + 'deg)'"
+          [style.transform-origin]="`0 ${radio}px`"
+          [style.transform]="`rotate(${escena().giro}deg)`"
         >
           @for (m of pasto(); track m.giro) {
-            <g
-              [attr.transform]="
-                'rotate(' + m.giro + ' 0 ' + radio + ') translate(0 ' + -m.alza + ')'
-              "
-            >
+            <g [attr.transform]="`rotate(${m.giro} 0 ${radio}) translate(0 ${-m.alza})`">
               <path
                 class="base__pasto"
                 [class.base__pasto--crece]="m.desde < verde()"
@@ -87,13 +83,9 @@
             </g>
           }
           @for (f of flores(); track f.giro) {
-            <g
-              [attr.transform]="
-                'rotate(' + f.giro + ' 0 ' + radio + ') translate(0 ' + -f.alza + ')'
-              "
-            >
+            <g [attr.transform]="`rotate(${f.giro} 0 ${radio}) translate(0 ${-f.alza})`">
               <g class="base__pasto" [class.base__pasto--crece]="f.desde < verde()">
-                <path [attr.d]="'M0 4V' + -f.alto" stroke="#3f8f6c" stroke-width="3" />
+                <path [attr.d]="`M0 4V${-f.alto}`" stroke="#3f8f6c" stroke-width="3" />
                 <circle [attr.cy]="-f.alto" r="6" [attr.fill]="f.color" />
                 <circle [attr.cy]="-f.alto" r="2.4" fill="#e9a52c" />
               </g>
@@ -122,7 +114,7 @@
             </g>
           }
 
-          <g [attr.transform]="'rotate(' + angulos.bandera + ' 0 ' + radio + ')'">
+          <g [attr.transform]="`rotate(${angulos.bandera} 0 ${radio})`">
             <path d="M-3 4V-118H3V4Z" fill="#efe3c8" stroke="#2b1b33" stroke-width="2.4" />
             <path
               class="base__bandera"
@@ -133,7 +125,7 @@
             />
           </g>
           @if (tesoreria(); as t) {
-            <g [attr.transform]="'rotate(' + t.angulo + ' 0 ' + radio + ')'">
+            <g [attr.transform]="`rotate(${t.angulo} 0 ${radio})`">
               <g
                 app-tesoreria
                 class="base__obra base__tesoreria"
@@ -145,7 +137,7 @@
             </g>
           }
           @if (mercado(); as m) {
-            <g [attr.transform]="'rotate(' + m.angulo + ' 0 ' + radio + ')'">
+            <g [attr.transform]="`rotate(${m.angulo} 0 ${radio})`">
               <g
                 app-mercado
                 class="base__obra"
@@ -156,22 +148,14 @@
             </g>
           }
           @if (baliza(); as b) {
-            <g [attr.transform]="'rotate(' + b.angulo + ' 0 ' + radio + ')'">
+            <g [attr.transform]="`rotate(${b.angulo} 0 ${radio})`">
               <g app-baliza class="base__obra" [estados]="b.estados" [lee]="monedas()" />
             </g>
           }
         </g>
         <g
           #flota
-          [attr.transform]="
-            'translate(' +
-            escena().naves.x +
-            ' ' +
-            escena().naves.y +
-            ') scale(' +
-            escena().naves.escala +
-            ')'
-          "
+          [attr.transform]="`translate(${escena().naves.x} ${escena().naves.y}) scale(${escena().naves.escala})`"
         />
       </svg>
 
@@ -186,7 +170,7 @@
           [alcance]="100"
           [style.left.px]="centro.left"
           [style.top.px]="centro.top"
-          [style.rotate]="escena().giro + 'deg'"
+          [style.rotate]="`${escena().giro}deg`"
         />
         <div
           class="base__remache"
@@ -194,7 +178,7 @@
           [style.left.px]="remache.left"
           [style.top.px]="remache.top"
           [style.width.px]="250 * escena().escala"
-          [style.--giro]="angulos.remache + escena().giro + 'deg'"
+          [style.--giro]="`${angulos.remache + escena().giro}deg`"
         >
           <app-remache />
         </div>
@@ -222,7 +206,7 @@
             <div class="base__codigo">
               <code>
                 @for (t of codigo()[obra.id]; track $index) {
-                  <span [class]="'tk-' + t.tipo">{{ t.texto }}</span>
+                  <span [class]="`tk-${t.tipo}`">{{ t.texto }}</span>
                 }
               </code>
               @if (obra.id === 'mercado') {

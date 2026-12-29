@@ -13,7 +13,7 @@
   role="dialog"
   aria-modal="true"
   aria-labelledby="taller-titulo"
-  [attr.inert]="construyendo() ? '' : null"
+  [inert]="construyendo()"
 >
   <header class="taller__barra">
     <h2 #titulo class="taller__titulo" id="taller-titulo" tabindex="-1">{{ textos.elTaller }}</h2>
