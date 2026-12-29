@@ -157,6 +157,11 @@ async function grabar(video, url) {
     await contexto.addInitScript(grabarSonido);
     const pagina = await contexto.newPage();
     pagina.on('pageerror', (e) => console.error(`Page error: ${e.message}`));
+    // Angular's global listeners take the error before the browser reports it: it only shows here.
+    pagina.on('console', (m) => {
+      if (m.type() === 'error' && m.text().startsWith('ERROR'))
+        console.error(`Page error: ${m.text()}`);
+    });
     const cdp = await contexto.newCDPSession(pagina);
     const cuadros = [];
     cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {

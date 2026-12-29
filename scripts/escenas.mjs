@@ -314,6 +314,11 @@ async function capturar(navegador, escena, tamano, o) {
     );
     const pagina = await contexto.newPage();
     pagina.on('pageerror', (e) => fallas.push(`error de la página: ${e.message}`));
+    // Angular's global listeners take the error before the browser reports it: it only shows here.
+    pagina.on('console', (m) => {
+      if (m.type() === 'error' && m.text().startsWith('ERROR'))
+        fallas.push(`error de la página: ${m.text().split('\n')[0]}`);
+    });
     await pagina.goto(o.base + escena.url, { waitUntil: 'load' });
     if (escena.aviso) {
       await pagina.waitForTimeout(AVISO_MS);

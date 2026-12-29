@@ -144,4 +144,43 @@ describe('appConfig', () => {
       await expect(router.navigateByUrl('/?nivel=2')).rejects.toBe(SIN_ARCHIVO);
     });
   });
+
+  it.each([
+    ['a promise nobody waits for', 'unhandledrejection', { reason: SIN_ARCHIVO }],
+    ['an error outside of Angular', 'error', { error: SIN_ARCHIVO }],
+  ])('reloads when the missing chunk reaches the window as %s', (_, tipo, datos) => {
+    const { doc, ventana, visitas } = documentoFalso();
+    TestBed.configureTestingModule({
+      providers: [...appConfig.providers, { provide: DOCUMENT, useValue: doc }],
+      rethrowApplicationErrors: false,
+    });
+    TestBed.inject(Router);
+
+    const evento = Object.assign(new Event(tipo, { cancelable: true }), datos);
+    ventana.dispatchEvent(evento);
+
+    expect(visitas).toEqual(['reload']);
+    expect(evento.defaultPrevented).toBe(true);
+  });
+
+  it('logs what reaches the window, except a measurement left for the next frame', () => {
+    const { doc, ventana } = documentoFalso();
+    const consola = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({
+      providers: [...appConfig.providers, { provide: DOCUMENT, useValue: doc }],
+      rethrowApplicationErrors: false,
+    });
+    TestBed.inject(Router);
+
+    ventana.dispatchEvent(
+      new ErrorEvent('error', {
+        message: 'ResizeObserver loop completed with undelivered notifications.',
+      }),
+    );
+    expect(consola).not.toHaveBeenCalled();
+
+    const roto = new Error('a frame that broke');
+    ventana.dispatchEvent(new ErrorEvent('error', { error: roto }));
+    expect(consola).toHaveBeenCalledExactlyOnceWith('ERROR', roto);
+  });
 });
