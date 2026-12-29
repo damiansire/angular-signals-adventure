@@ -291,6 +291,94 @@ describe('sonido', () => {
       expect(ctx.osciladores.length).toBe(agendados);
     });
 
+    it('with the sound off a touch opens no audio; turning it on does, in the same gesture', () => {
+      let creados = 0;
+      const ctx = new ContextoFalso();
+      const s = crearSonido({
+        crearContexto: () => {
+          creados++;
+          return ctx as unknown as AudioContext;
+        },
+        almacen: almacenEnMemoria({ [CLAVE_SONIDO]: '0' }),
+        documento: null,
+      });
+      s.desbloquear();
+      expect(creados).toBe(0);
+      s.alternar(true);
+      expect(creados).toBe(1);
+      expect(ctx.state).toBe('running');
+      expect(s.salida()).not.toBeNull();
+    });
+
+    it('switching it off cuts the short sounds of others, not callar, and not what already ended', () => {
+      const ctx = new ContextoFalso();
+      const s = crearSonido({
+        crearContexto: () => ctx as unknown as AudioContext,
+        almacen: almacenEnMemoria(),
+        documento: null,
+      });
+      const corto = () => Object.assign(new EventTarget(), { disconnect: vi.fn() });
+      const suena = corto();
+      const termino = corto();
+      s.desbloquear();
+      for (const fuente of [suena, termino])
+        s.cortarAlApagar(fuente as unknown as AudioScheduledSourceNode);
+      termino.dispatchEvent(new Event('ended'));
+      s.callar();
+      expect(suena.disconnect).not.toHaveBeenCalled();
+      s.alternar(false);
+      expect(suena.disconnect).toHaveBeenCalledOnce();
+      expect(termino.disconnect).not.toHaveBeenCalled();
+    });
+
+    it('what starts while the browser is still suspending the audio is cut at once', () => {
+      const ctx = new ContextoFalso();
+      const s = crearSonido({
+        crearContexto: () => ctx as unknown as AudioContext,
+        almacen: almacenEnMemoria(),
+        documento: null,
+      });
+      s.desbloquear();
+      ctx.suspend = () => new Promise(() => undefined);
+      s.alternar(false);
+      expect(ctx.state, 'it does not know yet').toBe('running');
+      const fuente = Object.assign(new EventTarget(), { disconnect: vi.fn() });
+      const sale = { disconnect: vi.fn() };
+      s.cortarAlApagar(fuente as unknown as AudioScheduledSourceNode, sale as unknown as AudioNode);
+      expect(sale.disconnect).toHaveBeenCalledOnce();
+      expect(fuente.disconnect).not.toHaveBeenCalled();
+    });
+
+    it('off, the audio is suspended until it is on again, also in one go', async () => {
+      const ctx = new ContextoFalso();
+      const s = crearSonido({
+        crearContexto: () => ctx as unknown as AudioContext,
+        almacen: almacenEnMemoria(),
+        documento: null,
+      });
+      s.desbloquear();
+      s.alternar(false);
+      s.desbloquear();
+      await Promise.resolve();
+      expect(ctx.state, 'a touch does not wake it').toBe('suspended');
+      s.alternar(true);
+      expect(ctx.state).toBe('running');
+
+      // A real browser takes a while to suspend, and until then it still says it is running.
+      let suspender = (): void => undefined;
+      ctx.suspend = () =>
+        new Promise((listo) => {
+          suspender = () => {
+            ctx.state = 'suspended';
+            listo();
+          };
+        });
+      s.alternar(false);
+      s.alternar(true);
+      suspender();
+      await vi.waitFor(() => expect(ctx.state).toBe('running'));
+    });
+
     it('apagar los efectos calla su bus y guarda la preferencia; las voces siguen', () => {
       const ctx = new ContextoFalso();
       const almacen = almacenEnMemoria();

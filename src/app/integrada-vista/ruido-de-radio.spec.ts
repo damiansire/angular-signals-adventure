@@ -1,4 +1,4 @@
-import type { SalidaDeAudio } from '../libs/sonido';
+import { sonido, type SalidaDeAudio } from '../libs/sonido';
 import {
   DURA_LA_RADIO,
   planDeLaRadio,
@@ -87,9 +87,12 @@ describe('la radio cuando Angie piensa', () => {
   }
 
   // Lowered to a quarter, it was still heard under her thought (Damian, 2026-12-19): it goes out.
-  it('apagada, se va con su fundido y queda en silencio', async () => {
+  /** The static alone, switched off at 3.5 s with the audio in that state, as the radio reads it. */
+  async function apagarLaRadio(estado: AudioContextState): Promise<AudioBuffer> {
     const tasa = 22050;
     const ctx = new OfflineAudioContext(1, tasa * 8, tasa);
+    // An offline context only lets anything run while it is suspended.
+    Object.defineProperty(ctx, 'state', { value: estado });
     const salida = { ctx, salida: ctx.destination } as unknown as SalidaDeAudio;
     // Only the static: crackles and whistles would make the two windows hard to compare.
     const radio = tocarRadio(salida, []);
@@ -97,13 +100,32 @@ describe('la radio cuando Angie piensa', () => {
       radio.apagar(0.8);
       void ctx.resume();
     });
-    const audio = await ctx.startRendering();
+    return ctx.startRendering();
+  }
 
+  it('apagada, se va con su fundido y queda en silencio', async () => {
+    const audio = await apagarLaRadio('running');
     // Two whole cycles of the 0.7 Hz sway, so it does not tilt the level.
-    const antes = rms(audio, 0.6, 0.6 + 2 / 0.7);
+    expect(rms(audio, 0.6, 0.6 + 2 / 0.7)).toBeGreaterThan(0);
+    expect(rms(audio, 3.55, 3.9), 'on its way out').toBeGreaterThan(0);
     // Past its 0.8 s fade, nothing is left.
-    const despues = rms(audio, 4.5, 7.5);
-    expect(antes).toBeGreaterThan(0);
-    expect(despues).toBe(0);
+    expect(rms(audio, 4.5, 7.5)).toBe(0);
+  });
+
+  it('switching the sound off while it fades out cuts it whole', () => {
+    const cortar = vi.spyOn(sonido(), 'cortarAlApagar').mockReturnValue(undefined);
+    const ctx = new OfflineAudioContext(1, 22050, 22050);
+    Object.defineProperty(ctx, 'state', { value: 'running' });
+    const creados = vi.spyOn(ctx, 'createGain');
+    const salida = { ctx, salida: ctx.destination } as unknown as SalidaDeAudio;
+    tocarRadio(salida, planDeLaRadio()).apagar(0.8);
+    // By its own output, the first gain it makes: crackles and whistles go through it too.
+    expect(cortar.mock.calls.map(([, sale]) => sale)).toEqual([creados.mock.results[0].value]);
+  });
+
+  it('switched off with the audio suspended, nothing of it is heard when it comes back', async () => {
+    const audio = await apagarLaRadio('suspended');
+    expect(rms(audio, 0.6, 3.4)).toBeGreaterThan(0);
+    expect(rms(audio, 3.55, 7.5)).toBe(0);
   });
 });

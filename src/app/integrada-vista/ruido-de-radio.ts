@@ -1,4 +1,4 @@
-import type { SalidaDeAudio } from '../libs/sonido';
+import { sonido, type SalidaDeAudio } from '../libs/sonido';
 import type { Musica } from './musica-del-presentimiento';
 import { bufferDeEfecto, tocarEfecto, volumenDeEfecto } from './efectos-grabados';
 
@@ -235,11 +235,15 @@ export function tocarRadio(salida: SalidaDeAudio, plan: readonly GolpeDeRadio[])
   return {
     apagar(sale = 0.6) {
       try {
+        // Suspended (the sound is off), the fade would be heard when it comes back.
+        if (ctx.state !== 'running') maestro?.disconnect();
         const ahora = ctx.currentTime;
         maestro?.gain.cancelScheduledValues(ahora);
         maestro?.gain.setValueAtTime(maestro.gain.value, ahora);
         maestro?.gain.linearRampToValueAtTime(0, ahora + sale);
         for (const f of fuentes) f.stop(ahora + sale + 0.1);
+        // If the sound is switched off meanwhile, the rest of the fade is not left for later.
+        if (maestro && fuentes[0]) sonido().cortarAlApagar(fuentes[0], maestro);
       } catch {
         // Ya estaba apagada.
       }
