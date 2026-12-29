@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import {
   ApplicationConfig,
   DOCUMENT,
@@ -6,11 +7,18 @@ import {
   provideAppInitializer,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { NavigationEnd, provideRouter, Router } from '@angular/router';
+import {
+  NavigationEnd,
+  NavigationError,
+  provideRouter,
+  RedirectCommand,
+  Router,
+  withNavigationErrorHandler,
+} from '@angular/router';
 import { filter } from 'rxjs';
 
 import { routes } from './app.routes';
-import { recargarSiEsOtraVersion } from './libs/version-nueva';
+import { esArchivoDeOtraVersion, recargarSiEsOtraVersion } from './libs/version-nueva';
 import { rutaContable, urlDeConteo } from './libs/visitas';
 
 /**
@@ -37,9 +45,9 @@ function contarVisitas(): void {
 }
 
 /**
- * A chunk of a version that is no longer published reloads the page (`libs/version-nueva`). It can
- * fail in two places: a promise nobody waits for (`void this.viajar()`) reaches the window, and one
- * the app catches reaches the `ErrorHandler`.
+ * A chunk of a version that is no longer published reloads the page (`libs/version-nueva`). Outside
+ * the router it can fail in two places: a promise nobody waits for (`void this.viajar()`) reaches the
+ * window, and one the app catches reaches the `ErrorHandler`.
  */
 class ErrorConVersionNueva extends ErrorHandler {
   override handleError(error: unknown): void {
@@ -54,10 +62,27 @@ function recargarConVersionNueva(): void {
   });
 }
 
+/**
+ * The chunk of the next screen is gone: the new version opens on the screen they asked for. If it is
+ * still missing there, nothing was ever drawn, and the start is better than a blank page.
+ */
+function abrirEnLaVersionNueva({ error, url }: NavigationError): RedirectCommand | undefined {
+  const ventana = inject(DOCUMENT).defaultView;
+  const router = inject(Router);
+  const destino = inject(Location).prepareExternalUrl(url);
+  if (!ventana || !esArchivoDeOtraVersion(error)) return undefined;
+  if (recargarSiEsOtraVersion(error, ventana, destino)) return undefined;
+  const yaEsElInicio = /^\/?($|[?#])/.test(url);
+  if (router.lastSuccessfulNavigation() || yaEsElInicio) return undefined;
+  // The router says nothing of an error that ends in a redirect.
+  inject(ErrorHandler).handleError(error);
+  return new RedirectCommand(router.parseUrl('/'), { replaceUrl: true });
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
-    provideRouter(routes),
+    provideRouter(routes, withNavigationErrorHandler(abrirEnLaVersionNueva)),
     provideAppInitializer(contarVisitas),
     provideAppInitializer(recargarConVersionNueva),
     { provide: ErrorHandler, useClass: ErrorConVersionNueva },
