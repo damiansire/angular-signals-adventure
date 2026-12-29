@@ -9,6 +9,10 @@
 // Every other address the router answers gets a plain copy of index.html (`rutasConocidas`), so that
 // no deep link costs a detour through 404.html.
 //
+// The pages with a card, and the root, also ask for the code of their first screen along with main
+// (`conPrecarga`): it is lazy, and without this the browser only hears of it once main has run. The
+// names of the files come from the browser-stats.json that `ng build --stats-json` leaves.
+//
 //   node scripts/paginas-compartibles.mjs [build folder]   (writes music.html, planeta.html, play.html
 //                                                            and the known routes, and the same in en/)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -153,35 +157,88 @@ export async function rutasConocidas() {
   ];
 }
 
-/** Writes `paginas` next to the index.html of `carpeta`, the index itself included if listed. */
-function escribir(carpeta, paginas) {
-  const raiz = readFileSync(join(carpeta, 'index.html'), 'utf8');
-  for (const [ruta, pagina] of Object.entries(paginas)) {
-    // Pages serves /music from music.html with a 200; a music/index.html would cost a redirect to
-    // /music/ first.
-    writeFileSync(join(carpeta, `${ruta}.html`), conMetadatos(raiz, pagina));
-    console.log(`${join(carpeta, ruta)}.html: ${pagina.title}`);
-  }
+const AVISO = 'src/app/integrada-vista/aviso-auriculares/aviso-auriculares.component.ts';
+const PLANETA = 'src/app/integrada-vista/planeta/planeta.component.ts';
+/** The lazy file that draws the first screen of each page. The other addresses do not preload. */
+export const PRIMERA_PANTALLA = { index: AVISO, play: AVISO, music: PLANETA, planeta: PLANETA };
+
+/**
+ * The files of the build that `fuente` needs and main does not bring: its own chunk and the ones it
+ * imports, however deep. Throws if no chunk comes from `fuente`, instead of publishing without them.
+ */
+export function archivosDe({ outputs }, fuente) {
+  const chunkDe = (entrada) => {
+    const chunk = Object.keys(outputs).find((f) => outputs[f].entryPoint === entrada);
+    if (!chunk) throw new Error(`no chunk of the build comes from ${entrada}`);
+    return chunk;
+  };
+  const conSusImports = (chunk, vistos = new Set()) => {
+    if (vistos.has(chunk) || !outputs[chunk]) return vistos;
+    vistos.add(chunk);
+    for (const { kind, path } of outputs[chunk].imports) {
+      if (kind === 'import-statement') conSusImports(path, vistos);
+    }
+    return vistos;
+  };
+  const alArrancar = conSusImports(chunkDe('src/main.ts'));
+  return [...conSusImports(chunkDe(fuente))].filter((f) => !alArrancar.has(f));
 }
 
-/** A plain copy of the index.html of `carpeta` for each known route, as <route>.html. */
-function copiar(carpeta, rutas) {
-  const indice = readFileSync(join(carpeta, 'index.html'));
-  for (const ruta of rutas) {
-    mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });
-    writeFileSync(join(carpeta, `${ruta}.html`), indice);
+const PRECARGA = /<!-- first screen -->.*?<!-- \/first screen -->/s;
+
+/** The page, asking for `archivos` from its head. Marked, so that a second run can take them out. */
+export function conPrecarga(html, archivos) {
+  const links = archivos.map((f) => `<link rel="modulepreload" href="${f}" />`).join('');
+  return html.replace(
+    '</head>',
+    () => `<!-- first screen -->${links}<!-- /first screen --></head>`,
+  );
+}
+
+/**
+ * Every HTML of one language, by address, from the index.html of its build: its root, the pages with
+ * a card and a copy for each of `rutas`. `archivosDeLaPagina` says what each of the first two preloads.
+ */
+export function htmlDe(indice, paginas, rutas, archivosDeLaPagina) {
+  const limpio = indice.replace(PRECARGA, '');
+  // The index of the English build comes with the Spanish card: the copies need its own one too.
+  const raiz = paginas.index ? conMetadatos(limpio, paginas.index) : limpio;
+  const html = Object.fromEntries(rutas.map((ruta) => [ruta, raiz]));
+  html.index = conPrecarga(raiz, archivosDeLaPagina('index'));
+  for (const [ruta, pagina] of Object.entries(paginas)) {
+    if (ruta === 'index') continue;
+    html[ruta] = conPrecarga(conMetadatos(limpio, pagina), archivosDeLaPagina(ruta));
   }
-  console.log(`${carpeta}: ${rutas.length} routes`);
+  return html;
+}
+
+/** Writes in `carpeta` every HTML of its language. Throws if a file to preload is not there. */
+function escribir(carpeta, paginas, rutas, stats) {
+  const archivosDeLaPagina = (ruta) => {
+    const archivos = archivosDe(stats, PRIMERA_PANTALLA[ruta]);
+    const falta = archivos.find((f) => !existsSync(join(carpeta, f)));
+    if (falta) throw new Error(`${falta} is in the stats but not in ${carpeta}`);
+    return archivos;
+  };
+  const indice = readFileSync(join(carpeta, 'index.html'), 'utf8');
+  const paginasListas = Object.entries(htmlDe(indice, paginas, rutas, archivosDeLaPagina));
+  for (const [ruta, html] of paginasListas) {
+    // Pages serves /music from music.html with a 200; a music/index.html would cost a redirect to
+    // /music/ first.
+    mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });
+    writeFileSync(join(carpeta, `${ruta}.html`), html);
+  }
+  console.log(`${carpeta}: ${paginasListas.length} pages`);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const carpeta = process.argv[2] || 'dist/angular-examples/browser';
   const rutas = await rutasConocidas();
-  escribir(carpeta, PAGINAS);
-  copiar(carpeta, rutas);
+  const statsDe = (build) =>
+    JSON.parse(readFileSync(join(carpeta, '../..', build, 'browser-stats.json'), 'utf8'));
+  escribir(carpeta, PAGINAS, rutas, statsDe('angular-examples'));
   const ingles = join(carpeta, 'en');
   if (existsSync(join(ingles, 'index.html'))) {
-    escribir(ingles, PAGINAS_EN);
-    copiar(ingles, rutas);
+    escribir(ingles, PAGINAS_EN, rutas, statsDe('angular-examples-en'));
   }
 }
