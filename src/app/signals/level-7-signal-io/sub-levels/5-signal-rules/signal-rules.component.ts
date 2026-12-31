@@ -84,11 +84,11 @@ export class SignalRulesComponent {
     return [
       { line: $localize`panel = form(this.modelo, (r) => {`, active: false },
       {
-        line: $localize`  disabled(r.frecuencia, (c) => c.valueOf(r.automatica));`,
+        line: $localize`  disabled(r.frecuencia, { when: (c) => c.valueOf(r.automatica) });`,
         active: this.panel.frecuencia().disabled(),
       },
       {
-        line: $localize`  hidden(r.clave, (c) => !c.valueOf(r.cifrar));`,
+        line: $localize`  hidden(r.clave, { when: (c) => !c.valueOf(r.cifrar) });`,
         active: this.panel.clave().hidden(),
       },
       { line: $localize`  required(r.clave);`, active: errores.includes('required') },
