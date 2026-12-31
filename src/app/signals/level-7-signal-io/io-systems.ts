@@ -122,13 +122,16 @@ export const SIGNAL_RULES_SYSTEM: ManipulableChallenge = {
     k[K] === 1
       ? [
           { text: $localize`readonly f = form(this.modelo, (r) => {` },
-          { text: $localize`  disabled(r.frecuencia, (c) => c.valueOf(r.automatica));`, knob: K },
+          {
+            text: $localize`  disabled(r.frecuencia, { when: (c) => c.valueOf(r.automatica) });`,
+            knob: K,
+          },
           { text: '});' },
         ]
       : [
           { text: $localize`const automatica = this.modelo().automatica;` },
           { text: $localize`readonly f = form(this.modelo, (r) => {` },
-          { text: $localize`  disabled(r.frecuencia, () => automatica);`, knob: K },
+          { text: $localize`  disabled(r.frecuencia, { when: () => automatica });`, knob: K },
           { text: '});' },
         ],
   // The captured constant keeps the first value: every later change leaves the rule behind.
