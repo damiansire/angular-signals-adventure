@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { httpResource, provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { httpResource, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { CodeLine } from '../../../../components-atom/component-atom.interface';
 import { ColumnAndCodeLayoutComponent } from '../../../../layouts/column-and-code-layout/column-and-code-layout.component';
 import { ManipulableSystemComponent } from '../../../../components-atom/manipulable-system/manipulable-system.component';
@@ -20,7 +20,7 @@ import { anotarEnLaRed, Destino, demorarLaRed, RedDeLaDemo } from './red-de-la-d
  * inicial de todos los que nunca pasan por acá. El recorrido lo monta en un injector propio.
  */
 export const PROVEEDORES: (Provider | EnvironmentProviders)[] = [
-  provideHttpClient(withFetch(), withInterceptors([anotarEnLaRed, demorarLaRed])),
+  provideHttpClient(withInterceptors([anotarEnLaRed, demorarLaRed])),
   RedDeLaDemo,
 ];
 
