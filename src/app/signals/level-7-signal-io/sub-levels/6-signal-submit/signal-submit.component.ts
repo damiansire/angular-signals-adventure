@@ -12,6 +12,7 @@ import {
   type FieldTree,
   form,
   FormField,
+  readonly,
   required,
   submit,
   validateAsync,
@@ -73,6 +74,8 @@ export class SignalSubmitComponent {
   readonly modelo = signal<Transmision>({ ...VACIA });
 
   readonly transmision = form(this.modelo, (t) => {
+    // Prevent edits mid-flight so the post-submit reset() cannot wipe a new message.
+    readonly(t, { when: ({ state }) => state.submitting() });
     required(t.canal, { message: $localize`Falta el canal` });
     required(t.mensaje, { message: $localize`Falta el mensaje` });
     debounce(t.canal, ESPERA_DE_TECLAS_MS);
