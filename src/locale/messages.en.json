@@ -1223,6 +1223,7 @@
     "6616547140525704562": "crewMember = form(this.model, (t) => {",
     "4337974130135422367": "  required(t.name);",
     "1620495912672042557": "  minLength(t.name, 2);",
+    "5127455890754478915": "  required(t.email);",
     "7873306639263703664": "  email(t.email);",
     "3871192773948550201": "<input [formField]=\"crewMember.email\" />",
     "690278096307861492": "crewMember.email().errors();",
