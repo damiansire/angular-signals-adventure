@@ -76,6 +76,7 @@ export class SignalFormsComponent {
     { line: $localize`tripulante = form(this.modelo, (t) => {`, active: true },
     { line: $localize`  required(t.nombre);`, active: false },
     { line: $localize`  minLength(t.nombre, 2);`, active: false },
+    { line: $localize`  required(t.correo);`, active: false },
     { line: $localize`  email(t.correo);`, active: false },
     { line: '});', active: true },
     { line: '', active: false },
