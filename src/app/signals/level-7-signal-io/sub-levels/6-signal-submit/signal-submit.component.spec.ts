@@ -130,6 +130,24 @@ describe('SignalSubmitComponent', () => {
     expect(host.querySelector('.trs-enviado')?.textContent).toBe('Hola');
   });
 
+  it('mientras transmite, los campos quedan de solo lectura y vuelven al terminar', async () => {
+    await canalYMensaje('alfa');
+    const envio = component.transmitir();
+    await fixture.whenStable();
+
+    expect(component.transmision.canal().readonly()).toBe(true);
+    expect(component.transmision.mensaje().readonly()).toBe(true);
+    expect(input('canal').readOnly).toBe(true);
+    expect(input('mensaje').readOnly).toBe(true);
+
+    expect(await envio).toBe(true);
+    await fixture.whenStable();
+    expect(component.transmision.canal().readonly()).toBe(false);
+    expect(component.transmision.mensaje().readonly()).toBe(false);
+    expect(input('canal').readOnly).toBe(false);
+    expect(input('mensaje').readOnly).toBe(false);
+  });
+
   it('el error del envío vuelve al campo que lo causó y se va al corregirlo', async () => {
     await canalYMensaje('eco');
     const envio = component.transmitir();
